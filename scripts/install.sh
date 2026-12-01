@@ -53,6 +53,17 @@ nix run .#home-manager -- switch --flake .
 
 log_success "Home Manager activation complete!"
 
+# Commit signing and GitHub SSH need the 1Password agent to hold the configured key.
+SIGNING_KEY="$(git config --global user.signingkey 2>/dev/null || true)"
+OP_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+[ "$(uname)" = Linux ] && OP_SOCK="$HOME/.1password/agent.sock"
+if [ -n "$SIGNING_KEY" ] && ! SSH_AUTH_SOCK="$OP_SOCK" ssh-add -L 2>/dev/null | grep -qF "${SIGNING_KEY#key::}"; then
+  echo -e "\033[0;31m❌ 1Password SSH agent does not offer the git signing key — commits and GitHub pushes will fail.\033[0m" >&2
+  echo "   Fix: open 1Password, sign in, Settings → Developer → enable 'Use the SSH agent'," >&2
+  echo "   and check ~/.config/1Password/ssh/agent.toml names the vault/item holding the key." >&2
+  echo "   Re-check: SSH_AUTH_SOCK=\"$OP_SOCK\" ssh-add -L" >&2
+fi
+
 echo ""
 echo "Next steps:"
 echo "  1. Restart your terminal (or run: exec zsh)"

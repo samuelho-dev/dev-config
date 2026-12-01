@@ -26,10 +26,30 @@
           Linux: ~/.1password/agent.sock
         '';
       };
+
+      keys = lib.mkOption {
+        type = lib.types.listOf (lib.types.attrsOf lib.types.str);
+        default = [];
+        example = [
+          {
+            vault = "Dev";
+            item = "GitHub SSH Key";
+          }
+        ];
+        description = ''
+          `[[ssh-keys]]` entries for ~/.config/1Password/ssh/agent.toml. Without this file the
+          agent only serves keys from the Personal, Private or Employee vault.
+          https://www.1password.dev/ssh/agent/config/
+        '';
+      };
     };
   };
 
   config = lib.mkIf config.dev-config.ssh.enable {
+    xdg.configFile."1Password/ssh/agent.toml" = lib.mkIf (config.dev-config.ssh.onePasswordAgent.enable && config.dev-config.ssh.onePasswordAgent.keys != []) {
+      source = (pkgs.formats.toml {}).generate "agent.toml" {ssh-keys = config.dev-config.ssh.onePasswordAgent.keys;};
+    };
+
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false;

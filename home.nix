@@ -98,7 +98,16 @@ in {
     };
 
     # 1Password-backed SSH agent and sops loading only on the personal Mac.
-    ssh.enable = isDarwin;
+    ssh = {
+      enable = isDarwin;
+      # The signing/auth key lives in Dev, which the agent does not serve by default.
+      onePasswordAgent.keys = [
+        {
+          vault = "Dev";
+          item = "GitHub SSH Key";
+        }
+      ];
+    };
     sops-env.enable = isDarwin;
 
     yazi.enable = true;

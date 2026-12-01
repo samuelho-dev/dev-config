@@ -339,7 +339,7 @@ git show --show-signature
 **Configured by default:**
 ```nix
 # modules/home-manager/programs/git.nix
-url."ssh://git@github.com/".insteadOf = "https://github.com/";
+url."ssh://git@github.com/".pushInsteadOf = "https://github.com/";
 ```
 
 **Benefit:**

@@ -68,11 +68,11 @@
       };
     };
 
-    # Prefer SSH URLs for GitHub (auto-rewrite HTTPS to SSH)
+    # Prefer SSH for GitHub pushes
     preferSSH = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Automatically rewrite GitHub HTTPS URLs to SSH";
+      description = "Rewrite GitHub HTTPS URLs to SSH for pushes only (fetches stay HTTPS)";
     };
 
     extraConfig = lib.mkOption {
@@ -122,9 +122,9 @@
               else "${pkgs._1password-gui}/bin/op-ssh-sign";
           };
 
-          # Prefer SSH URLs for GitHub (auto-rewrite HTTPS to SSH)
+          # Push to GitHub over SSH; fetch over HTTPS so public clones need no agent or known_hosts
           url = lib.mkIf cfg.preferSSH {
-            "ssh://git@github.com/".insteadOf = "https://github.com/";
+            "ssh://git@github.com/".pushInsteadOf = "https://github.com/";
           };
         }
         // cfg.extraConfig;
