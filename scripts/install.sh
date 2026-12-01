@@ -53,6 +53,20 @@ nix run .#home-manager -- switch --flake .
 
 log_success "Home Manager activation complete!"
 
+# sops needs the age key to decrypt the 1Password service-account token (AI keys, Hindsight).
+# It lives in 1Password (Personal / "sops age key"); op exists only after the first switch.
+AGE_KEY="$HOME/.config/sops/age/keys.txt"
+if [ "$(uname)" = Darwin ] && [ ! -f "$AGE_KEY" ]; then
+  mkdir -p "$(dirname "$AGE_KEY")"
+  if (umask 077; env -u OP_SERVICE_ACCOUNT_TOKEN "$HOME/.nix-profile/bin/op" document get "sops age key" --vault Personal --out-file "$AGE_KEY" >/dev/null); then
+    log_info "Fetched sops age key from 1Password; re-applying so secrets decrypt..."
+    nix run .#home-manager -- switch --flake .
+  else
+    echo -e "\033[0;31m❌ No sops age key: AI keys and Hindsight token will not load.\033[0m" >&2
+    echo "   Fix: enable 1Password → Settings → Developer → 'Integrate with 1Password CLI', then re-run this script." >&2
+  fi
+fi
+
 # Commit signing and GitHub SSH need the 1Password agent to hold the configured key.
 SIGNING_KEY="$(git config --global user.signingkey 2>/dev/null || true)"
 OP_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"

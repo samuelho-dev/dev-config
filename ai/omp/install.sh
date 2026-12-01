@@ -2,10 +2,9 @@
 # Shared bootstrap for Home Manager and container images; do not install Bun shims.
 set -euo pipefail
 action=${1:-install}
-# Pinned: @samuelho-dev/coordinator@0.3.0-beta.17 (ai/omp/plugins.txt) is built against
-# omp 18.x, and omp 19.0.0 removed the component API it imports, so a fresh install of
-# the latest omp fails installOmpPlugins. Bump together with a compatible coordinator.
-omp_version=${OMP_VERSION:-18.22.2}
+# Fresh-install version only: omp's own update.auto keeps it current afterwards.
+# Keep @samuelho-dev/coordinator (ai/omp/plugins.txt) compatible with this major.
+omp_version=${OMP_VERSION:-19.4.0}
 if [ -e "$HOME/.local/bin/omp" ] || [ -L "$HOME/.local/bin/omp" ]; then
   if [ ! -x "$HOME/.local/bin/omp" ]; then
     echo 'omp launcher exists but cannot execute; refusing to overwrite' >&2
