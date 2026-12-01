@@ -19,7 +19,14 @@ while IFS= read -r plugin; do
   [ -n "$plugin" ] || continue
   [ "$plugin" != pi-obsidian ] || [ "${OMP_OBSIDIAN_ENABLED:-true}" = true ] || continue
   plugin_name=${plugin%@*}
-  [ ! -d "$PLUGIN_DIR/$plugin_name" ] || continue
+  [ -n "$plugin_name" ] || plugin_name=$plugin # scoped name without a version (@scope/name)
+  wanted=${plugin#"$plugin_name"}; wanted=${wanted#@}
+  if [ -f "$PLUGIN_DIR/$plugin_name/package.json" ]; then
+    # Unpinned entries stay as installed; pinned ones reinstall when the version differs.
+    [ -n "$wanted" ] || continue
+    installed=$(grep -o '"version": *"[^"]*"' "$PLUGIN_DIR/$plugin_name/package.json" | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
+    [ "$installed" != "$wanted" ] || continue
+  fi
 
   echo "omp-plugins: installing $plugin"
   omp install "$plugin" >/dev/null
