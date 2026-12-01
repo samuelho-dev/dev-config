@@ -124,9 +124,12 @@ host; the launcher does not change the home server or create another host entry.
 The action uses the bundled Mac Rex CLI with `--server Homelab` to run a short
 Lua script against the destination. This resolves the existing host registry
 even when an installed action request does not supply `rex.server` metadata.
-The CLI targets the personal Mac's existing native client with `--client Macbook`.
-That label must be unique on homelab. It does not infer the app's label from
-`ctx.client_id`, which can identify the CLI connection for an installed action.
+The CLI targets the running Mac's own native client on homelab: the action
+reads the single labelled `app` client from the Mac's home server
+(`client.list`) and passes its label as `--client` (the MacBook is `Macbook`,
+the Mac mini `Samuel’s Mac Mini`). Each label must be unique on homelab. It
+does not infer the app's label from `ctx.client_id`, which can identify the
+CLI connection for an installed action; a missing or ambiguous native app fails.
 It requires exactly one destination session labelled `AI DEV ENV`, attaches to
 it, and selects its single `HERMES` tab through the destination connection.
 Selection must run inside that CLI script: queuing `session.select` on the Mac
@@ -154,13 +157,13 @@ candidate=$(nix build --no-link --print-out-paths '.#homeConfigurations.samuelho
 rex config check "$candidate"
 nvim --headless -u NONE -l scripts/test-rex-hermes.lua "$candidate"
 # Run on the Mac; this really opens/focuses the homelab Hermes tab:
-rex -C Macbook do "$candidate" --action hermes_open --json
+rex -C "<this Mac's app label>" do "$candidate" --action hermes_open --json
 ```
 
 Activate the Mac Home Manager source and run `rex config reload` on the Mac,
 not on homelab. Then check the actual Mac command palette (`Cmd+Shift+P`) for
 **Open Hermes**. An action registered only on homelab is not evidence that the
-Mac's home-server palette contains it. `rex -C Macbook do hermes_open --json`
+Mac's home-server palette contains it. `rex -C "<this Mac's app label>" do hermes_open --json`
 checks the installed Mac action's routing; repeat invocation must preserve the
 same destination window/block and CLI process. This does not send a model prompt.
 

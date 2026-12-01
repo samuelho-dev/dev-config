@@ -3,6 +3,8 @@
 local run
 local sessions, windows, api_error
 local selected
+local last_command
+local app_clients = { { info = { kind = "cli", name = "rex" } }, { info = { kind = "app", label = "Macbook" } } }
 local fake
 fake = {
   bind = function() end,
@@ -10,6 +12,7 @@ fake = {
     if action.name == "hermes_open" then run = action.run end
   end,
   exec = function(command)
+    last_command = command
     local execute = assert(loadstring(command[#command]))
     local destination = setmetatable({
       client = { queue = function(_, target)
@@ -22,6 +25,7 @@ fake = {
   json = { decode = vim.json.decode },
   call = function(method)
     if api_error then return nil, api_error end
+    if method == "client.list" then return { clients = app_clients } end
     if method == "session.list" then return { sessions = sessions } end
     if method == "session.view" then return { windows = windows } end
     if method == "session.new_window" then error("Unexpected terminal creation", 0) end
@@ -34,6 +38,12 @@ fake = {
 local config = assert(loadfile(assert(arg[1], "Pass the generated dev-config.lua path")))
 setfenv(config, setmetatable({ rex = fake }, { __index = _G }))()
 assert(run, "Hermes action missing")
+
+local function client_arg()
+  for i, value in ipairs(last_command) do
+    if value == "--client" then return last_command[i + 1] end
+  end
+end
 
 local function fails(message, context)
   local ok, err = pcall(run, context or { client_id = "test-client" })
@@ -60,4 +70,14 @@ api_error = nil
 windows = { { label = "HERMES", window_id = "exited-window" } }
 assert(run({ client_id = "test-client" }).window_id == "exited-window")
 assert(selected.session_id == "one" and selected.window_id == "exited-window")
-print("Hermes safety checks passed: missing/ambiguous sessions, duplicate tabs, client requirement, API failure, retained exited tab")
+assert(client_arg() == "Macbook", "homelab client must be this Mac's native app: " .. tostring(client_arg()))
+
+-- Each personal Mac targets its own app label on homelab, never a shared hard-coded one.
+app_clients = { { info = { kind = "app", label = "Samuel’s Mac Mini" } } }
+run({ client_id = "test-client" })
+assert(client_arg() == "Samuel’s Mac Mini", "Mac mini must target its own app: " .. tostring(client_arg()))
+app_clients = { { info = { kind = "cli", name = "rex" } } }
+fails("requires a labelled native Rex app")
+app_clients = { { info = { kind = "app", label = "Macbook" } }, { info = { kind = "app", label = "Other" } } }
+fails("Multiple native Rex apps")
+print("Hermes safety checks passed: missing/ambiguous sessions, duplicate tabs, client requirement, API failure, retained exited tab, per-Mac app client")

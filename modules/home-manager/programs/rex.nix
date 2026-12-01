@@ -23,9 +23,25 @@ in {
           category = "Homelab",
           run = function(ctx)
             if not ctx.client_id then error("Open Hermes requires a native client", 0) end
+            -- Target this Mac's own native app on homelab (the MacBook is "Macbook", the
+            -- Mac mini "Samuel's Mac Mini"), not a label shared by every personal Mac.
+            -- ctx.client_id can be the CLI connection, so read the app from the home server.
+            local clients, clients_err = rex.call("client.list")
+            if clients_err then error(clients_err, 0) end
+            local client_label
+            for _, client in ipairs(clients.clients or {}) do
+              local info = client.info or {}
+              if info.kind == "app" and info.label and info.label ~= "" then
+                if client_label and client_label ~= info.label then
+                  error("Multiple native Rex apps on this Mac; cannot choose the homelab client", 0)
+                end
+                client_label = info.label
+              end
+            end
+            if not client_label then error("Open Hermes requires a labelled native Rex app on this Mac", 0) end
             -- A CLI script resolves the Mac host registry even when action requests omit servers.
             local result, run_err = rex.exec({
-              "${rexBinDir}/rex", "--autostart=false", "--server", "Homelab", "--client", "Macbook", "do", "-e", [=[
+              "${rexBinDir}/rex", "--autostart=false", "--server", "Homelab", "--client", client_label, "do", "-e", [=[
             local sessions, err = rex.call("session.list")
             if err then error(err, 0) end
             local session_id

@@ -46,6 +46,15 @@ in {
     };
   };
 
+  # sops-nix's Darwin activation bootstraps ~/Library/LaunchAgents/org.nix-community.home.sops-nix.plist
+  # with no DAG ordering, so it runs before Home Manager's setupLaunchAgents has written that plist.
+  # On a fresh Mac the first switch then aborts ("Bootstrap failed: 5: Input/output error").
+  # Same commands, ordered after the plist exists.
+  home.activation.sops-nix = lib.mkIf isDarwin (lib.mkForce (lib.hm.dag.entryAfter ["setupLaunchAgents"] ''
+    /bin/launchctl bootout "gui/$(id -u ${config.home.username})/org.nix-community.home.sops-nix" 2>/dev/null || true
+    /bin/launchctl bootstrap "gui/$(id -u ${config.home.username})" ${lib.escapeShellArg "${config.home.homeDirectory}/Library/LaunchAgents/org.nix-community.home.sops-nix.plist"}
+  ''));
+
   # Sops-only packages (everything else comes via dev-config.packages)
   home.packages = lib.mkIf isDarwin (with pkgs; [
     sops
