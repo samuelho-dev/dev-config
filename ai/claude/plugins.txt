@@ -8,3 +8,4 @@ typescript-lsp@claude-plugins-official anthropics/claude-plugins-official
 commit-commands@claude-code-plugins anthropics/claude-code
 plugin-dev@claude-code-plugins anthropics/claude-code
 codebase-cleanup@claude-code-workflows wshobson/agents
+coordinator@coordinator samuelho-dev/coordinator
