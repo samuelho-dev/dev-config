@@ -106,6 +106,8 @@ in {
           vault = "Dev";
           item = "GitHub SSH Key";
         }
+        # A custom agent.toml replaces 1Password's defaults, so keep serving Personal.
+        {vault = "Personal";}
       ];
     };
     sops-env.enable = isDarwin;
