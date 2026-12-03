@@ -9,6 +9,8 @@ if [[ "$OSTYPE" == darwin* ]]; then
   for python_bin in /Library/Frameworks/Python.framework/Versions/{3.13,3.11}/bin; do
     [[ -d "$python_bin" ]] && path+=("$python_bin")
   done
+  # Per-user Docker Desktop installs keep docker-credential-desktop here, not /usr/local/bin.
+  [[ -d "$HOME/.docker/bin" ]] && path+=("$HOME/.docker/bin")
 fi
 path=("$HOME/.local/bin" "$HOME/.nix-profile/bin" "/etc/profiles/per-user/$USER/bin" $path)
 typeset -U path

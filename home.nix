@@ -110,6 +110,26 @@ in {
     };
     sops-env.enable = isDarwin;
 
+    # AWS CLI profiles from 1Password Dev on the personal Macs. Rex gets AWS from its pod
+    # (AWS_CONFIG_FILE / AWS_SHARED_CREDENTIALS_FILE, profile ctk-operator), which overrides ~/.aws.
+    aws = {
+      enable = isDarwin;
+      profiles = {
+        # Backblaze B2 Terraform-state key; backup/Terraform callers rely on it being `default`.
+        default = {
+          region = "us-east-005";
+          accessKeyId = "op://Dev/Backblaze/TFSTATE_ACCESS_KEY_ID";
+          secretAccessKey = "op://Dev/Backblaze/TFSTATE_ACCESS_KEY_SECRET";
+        };
+        # IAM user samuel, account 672965104670.
+        creativetoolkits = {
+          region = "us-west-2";
+          accessKeyId = "op://Dev/creativetoolkits/AWS_OPERATOR/AWS_OPERATOR_ACCESS_KEY_ID";
+          secretAccessKey = "op://Dev/creativetoolkits/AWS_OPERATOR/AWS_OPERATOR_SECRET_ACCESS_KEY";
+        };
+      };
+    };
+
     yazi.enable = true;
     omp.hindsight.enable = true;
     rex-worktrees.enable = true;
