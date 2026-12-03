@@ -13,6 +13,7 @@ export MCP_CANONICAL_SERVERS_FILE="$SCRIPT_DIR/servers.json"
 exec python3 - <<'PY'
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -73,12 +74,31 @@ def merge_json(path, servers, managed, project=None):
     return json.dumps(original, indent=2, ensure_ascii=False) + "\n"
 
 
-def merge_codex(path, servers):
+def drop_codex_tables(text, names):
+    # Like merge_json, the managed block owns these names: drop hand-added [mcp_servers.<name>] tables
+    # (and their subtables) that would otherwise redefine them and make the TOML invalid.
+    kept, skip = [], False
+    for line in text.splitlines(keepends=True):
+        if line.lstrip().startswith("["):
+            match = re.match(r'\s*\[mcp_servers\.(?:"([^"]+)"|([A-Za-z0-9_-]+))[.\]]', line)
+            skip = bool(match) and (match.group(1) or match.group(2)) in names
+        if not skip:
+            kept.append(line)
+    return "".join(kept)
+
+
+def merge_codex(path, servers, managed):
     begin = "# >>> dev-config managed mcp servers >>>"
     end = "# <<< dev-config managed mcp servers <<<"
     original = read_text(path)
     if original.count(begin) != original.count(end) or original.count(begin) > 1:
         fail("invalid existing Codex managed block: " + str(path))
+    if begin in original:
+        start = original.index(begin)
+        finish = original.index(end, start) + len(end)
+        original = drop_codex_tables(original[:start], managed) + original[start:finish] + drop_codex_tables(original[finish:], managed)
+    else:
+        original = drop_codex_tables(original, managed)
     block = begin + "\n" + toml_block(servers) + "\n" + end + "\n"
     if begin in original:
         start = original.index(begin)
@@ -163,7 +183,7 @@ def main():
     if targets["CODEX"]:
         if shutil.which("codex") is None:
             fail("codex is required for the enabled MCP target")
-        outputs[home / ".codex/config.toml"] = merge_codex(home / ".codex/config.toml", resolved)
+        outputs[home / ".codex/config.toml"] = merge_codex(home / ".codex/config.toml", resolved, managed)
 
     # Stage every file before publishing any change; missing auth/dependencies or invalid
     # existing config leave all previously valid configurations untouched.
