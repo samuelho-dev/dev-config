@@ -145,7 +145,6 @@ dev-config/
 ├── ai/                     # One native CLI owner, MCP, curated skills and hooks
 │
 ├── nvim/               # Neovim config (symlinked to ~/.config/nvim)
-├── tmux/               # Tmux config
 ├── zsh/                # Zsh config
 └── ghostty/            # Ghostty config
 ```

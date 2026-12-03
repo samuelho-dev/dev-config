@@ -50,7 +50,7 @@ vim.schedule(function()
   -- auto-detection is skipped when 'clipboard' is set, and keeping it empty
   -- means reads never query the terminal (only "+y / setreg write out).
   -- See `:help g:clipboard` and provider#clipboard#Executable()
-  local remote = not (vim.env.DISPLAY or vim.env.WAYLAND_DISPLAY or vim.env.TMUX or vim.fn.executable 'pbcopy' == 1)
+  local remote = not (vim.env.DISPLAY or vim.env.WAYLAND_DISPLAY or vim.fn.executable 'pbcopy' == 1)
   if remote then
     vim.g.clipboard = 'osc52'
   else

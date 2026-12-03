@@ -1,10 +1,10 @@
 # Dev Config
 
-Centralized development tool configurations for Neovim, tmux and Ghostty, with Nix/Home Manager for shared system packages and dotfiles and one writable native owner for coding CLIs.
+Centralized development tool configurations for Neovim and Ghostty, with Nix/Home Manager for shared system packages and dotfiles and one writable native owner for coding CLIs.
 
 ## Overview
 
-This repository contains the **actual configuration files** for Neovim, tmux, and Ghostty. Your home directory contains **symlinks** that point to these files, allowing you to:
+This repository contains the **actual configuration files** for Neovim and Ghostty. Your home directory contains **symlinks** that point to these files, allowing you to:
 
 - ✅ Version control your configs
 - ✅ Share configs across multiple machines
@@ -15,7 +15,6 @@ This repository contains the **actual configuration files** for Neovim, tmux, an
 **Architecture:**
 ```
 ~/.config/nvim/                                              → symlink to ~/Projects/dev-config/nvim/
-~/.tmux.conf                                                 → symlink to ~/Projects/dev-config/tmux/tmux.conf
 ~/Library/Application Support/com.mitchellh.ghostty/config   → symlink to ~/Projects/dev-config/ghostty/config
 ~/.zshrc                                                     → symlink to ~/Projects/dev-config/zsh/.zshrc
 ~/.zprofile                                                  → symlink to ~/Projects/dev-config/zsh/.zprofile
@@ -23,7 +22,6 @@ This repository contains the **actual configuration files** for Neovim, tmux, an
 
 ~/Projects/dev-config/    (Git repo - source of truth)
 ├── nvim/                 (actual files, version controlled)
-├── tmux/tmux.conf        (actual file, version controlled)
 ├── ghostty/config        (actual file, version controlled)
 └── zsh/                  (shell configuration, version controlled)
     ├── .zshrc            (main zsh config)
@@ -59,9 +57,8 @@ fresh-host Helm pin.
 **Core Tools:**
 - **Docker** (≥ 20.10) - Container platform
 - **Neovim** (≥ 0.9.0) - Text editor
-- **tmux** (≥ 1.9) - Terminal multiplexer
 - **Zsh** - Shell (sets as default login shell)
-- **fzf** - Fuzzy finder (Telescope, tmux-fzf)
+- **fzf** - Fuzzy finder (Telescope)
 - **ripgrep** (rg) - Fast grep (Telescope live_grep)
 - **lazygit** - Git TUI
 - **make** - Build tools (telescope-fzf-native)
@@ -80,7 +77,6 @@ fresh-host Helm pin.
 
 **Plugin Managers:**
 - **Lazy.nvim** - Neovim plugin manager (auto-configured)
-- **tmux plugins** - installed from the Nix store by Home Manager (no TPM)
 
 **Neovim Plugins (60+ plugins via Lazy.nvim):**
 All Neovim plugins are auto-installed on first run, including:
@@ -94,15 +90,6 @@ All Neovim plugins are auto-installed on first run, including:
 - Many more...
 
 See [nvim/README.md](nvim/README.md) for complete plugin list.
-
-**Tmux Plugins (9 plugins via Home Manager / Nix store):**
-All tmux plugins are installed declaratively (no TPM), including:
-- `tmux-resurrect` + `tmux-continuum` - Session persistence
-- `vim-tmux-navigator` - Seamless Vim/tmux navigation
-- `tmux-fzf` - Fuzzy finder for sessions/windows/panes
-- `catppuccin/tmux` - Beautiful theme
-- `tmux-yank` - Enhanced clipboard integration
-- `tmux-battery` + `tmux-cpu` - Status bar info
 
 **LSP servers and formatters:**
 Home Manager declares editor executables once and supplies them through Neovim's
@@ -183,14 +170,14 @@ If `install.sh` fails to install a package, install manually:
 
 **macOS:**
 ```bash
-brew install git zsh neovim tmux fzf ripgrep lazygit imagemagick
+brew install git zsh neovim fzf ripgrep lazygit imagemagick
 brew install gh  # Optional: GitHub CLI
 ```
 
 **Linux (Debian/Ubuntu):**
 ```bash
 sudo apt update
-sudo apt install git zsh neovim tmux fzf ripgrep imagemagick build-essential
+sudo apt install git zsh neovim fzf ripgrep imagemagick build-essential
 sudo apt install gh  # Optional: GitHub CLI
 
 # lazygit (may need manual install)
@@ -199,13 +186,13 @@ sudo apt install gh  # Optional: GitHub CLI
 
 **Linux (Fedora):**
 ```bash
-sudo dnf install git zsh neovim tmux fzf ripgrep lazygit ImageMagick
+sudo dnf install git zsh neovim fzf ripgrep lazygit ImageMagick
 sudo dnf install gh  # Optional: GitHub CLI
 ```
 
 **Linux (Arch):**
 ```bash
-sudo pacman -S git zsh neovim tmux fzf ripgrep lazygit imagemagick
+sudo pacman -S git zsh neovim fzf ripgrep lazygit imagemagick
 sudo pacman -S github-cli  # Optional: GitHub CLI
 ```
 
@@ -218,7 +205,6 @@ After installation, verify dependencies:
 ```bash
 # Check versions
 nvim --version    # Should be ≥ 0.9.0
-tmux -V           # Should be ≥ 1.9
 git --version
 zsh --version
 fzf --version
@@ -248,8 +234,7 @@ Quick reference for all dependencies and their purposes:
 | **git** | ✅ Yes | Version control | Repository cloning, plugin management |
 | **zsh** | ✅ Yes | Shell | Login shell, Oh My Zsh |
 | **neovim** (≥0.9.0) | ✅ Yes | Text editor | Core application |
-| **tmux** (≥1.9) | ✅ Yes | Terminal multiplexer | Core application |
-| **fzf** | ✅ Yes | Fuzzy finder | Telescope, tmux-fzf, shell fuzzy search |
+| **fzf** | ✅ Yes | Fuzzy finder | Telescope, shell fuzzy search |
 | **ripgrep** (rg) | ✅ Yes | Fast grep | Telescope live_grep, code search |
 | **lazygit** | ✅ Yes | Git TUI | Neovim git integration |
 | **make** | ✅ Yes | Build tools | telescope-fzf-native compilation |
@@ -263,7 +248,6 @@ Quick reference for all dependencies and their purposes:
 | **Oh My Zsh** | ✅ Yes | Zsh framework | Shell plugin system |
 | **Powerlevel10k** | ✅ Yes | Zsh theme | Shell prompt |
 | **zsh-autosuggestions** | ✅ Yes | Zsh plugin | Shell autosuggestions |
-| **tmux plugins** | ✅ Yes | via Home Manager (Nix store) | Tmux plugins (no TPM) |
 | **Lazy.nvim** | ✅ Yes | Neovim plugin manager | Neovim plugin management |
 | **Home Manager** | ✅ Yes | Editor tool binaries | LSP servers, formatters, build tools |
 
@@ -549,7 +533,6 @@ See [docs/KEYBINDINGS_NEOVIM.md](docs/KEYBINDINGS_NEOVIM.md) for complete keybin
 **Staging & Commits (lazygit):**
 - `<leader>gg` - Open lazygit TUI (staging, commits, push, pull, stash, branches)
 - `<leader>gf` - Lazygit for current file only
-- `prefix + g` (in tmux) - Lazygit popup
 
 **GitHub PRs & Issues (octo.nvim):**
 - `<leader>gp` - List and review Pull Requests
@@ -575,18 +558,6 @@ See [docs/KEYBINDINGS_NEOVIM.md](docs/KEYBINDINGS_NEOVIM.md) for complete keybin
 - Stage/unstage hunks
 - Git blame
 - Hunk preview
-
-### Tmux
-
-**Configuration Highlights:**
-- **Prefix:** `C-a` (instead of `C-b`)
-- **Split panes:** `|` (horizontal), `-` (vertical)
-- **Navigation:** Vim-style with `h/j/k/l` via vim-tmux-navigator
-- **Popups:** `!` (shell), `` ` `` (session switcher), `g` (lazygit)
-- **Theme:** Catppuccin Mocha
-- **Plugins:** Resurrect, Continuum, tmux-fzf
-
-See [docs/KEYBINDINGS_TMUX.md](docs/KEYBINDINGS_TMUX.md) for complete keybinding reference.
 
 ### Ghostty
 
@@ -646,8 +617,7 @@ All shell configurations are version controlled and sync across machines!
 
 `bash scripts/install.sh` installs Nix if absent, enables flakes, and invokes
 the Home Manager app selected by this flake. The profile provisions shared
-Darwin/Linux system commands (see `pkgs/tool-checks.json`), dotfiles and
-Nix-managed tmux plugins. It writes `~/.config/dev-config/native-tools` and
+Darwin/Linux system commands (see `pkgs/tool-checks.json`), dotfiles. It writes `~/.config/dev-config/native-tools` and
 calls `ai/bootstrap.sh install` for enabled native CLIs, including Rex Worktrees
 on the personal Mac and headless Rex profiles. Existing working installations
 are preserved; Rex Worktrees uses verified GitHub release archives for
@@ -689,9 +659,6 @@ Simply edit files in `~/Projects/dev-config/`:
 ```bash
 # Edit Neovim config
 nvim ~/Projects/dev-config/nvim/init.lua
-
-# Edit tmux config
-nvim ~/Projects/dev-config/tmux/tmux.conf
 
 # Edit Ghostty config
 nvim ~/Projects/dev-config/ghostty/config
@@ -770,8 +737,6 @@ dev-config/
 │   │   └── kickstart/        # Kickstart.nvim modules
 │   ├── update-plugins.lua     # Headless Lazy updater (local lock in XDG state)
 │   └── .stylua.toml          # Lua formatter config
-├── tmux/
-│   └── tmux.conf             # Tmux configuration
 ├── ghostty/
 │   └── config                # Ghostty terminal configuration
 ├── zsh/                      # Shell configuration
@@ -786,8 +751,7 @@ dev-config/
 │   ├── uninstall.sh          # Remove symlinks
 │   └── update.sh             # Pull and reload
 └── docs/
-    ├── NEOVIM.md             # Complete Neovim keybinding reference
-    └── TMUX.md               # Complete tmux keybinding reference
+    └── NEOVIM.md             # Complete Neovim keybinding reference
 ```
 
 ---
@@ -799,7 +763,6 @@ dev-config/
 Verify symlinks:
 ```bash
 ls -la ~/.config/nvim
-ls -la ~/.tmux.conf
 ls -la ~/Library/Application\ Support/com.mitchellh.ghostty/config
 ls -la ~/.zshrc
 ls -la ~/.zprofile
@@ -813,18 +776,6 @@ All should show `->` pointing to `~/Projects/dev-config/`.
 1. Ensure symlink is correct
 2. Restart Neovim completely
 3. Run `:Lazy sync` to reinstall plugins
-
-### Tmux config not applying?
-
-Reload tmux config:
-```bash
-tmux source-file ~/.tmux.conf
-```
-
-Or restart tmux:
-```bash
-tmux kill-server
-```
 
 ### Diagnostic copy not working?
 
@@ -843,9 +794,9 @@ bash scripts/validate.sh
 This checks:
 - Repository structure
 - Symlinks
-- Core dependencies (git, zsh, neovim, tmux, fzf, ripgrep, lazygit)
-- Tool versions (Neovim ≥ 0.9.0, tmux ≥ 1.9)
-- Oh My Zsh, Powerlevel10k, tmux plugins (Nix store)
+- Core dependencies (git, zsh, neovim, fzf, ripgrep, lazygit)
+- Tool versions (Neovim ≥ 0.9.0)
+- Oh My Zsh, Powerlevel10k
 - Provides actionable fix suggestions
 
 ### Neovim LSP not working?
@@ -937,4 +888,3 @@ MIT License - See [LICENSE](LICENSE) for details.
 
 - [Kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) - Neovim base config
 - [Catppuccin](https://github.com/catppuccin/catppuccin) - Color scheme
-- [tmux-plugins](https://github.com/tmux-plugins) - Tmux plugin ecosystem

@@ -9,13 +9,11 @@
     pkgs.gh
     pkgs.openssh # Shared SSH client, including non-login headless profiles.
     pkgs.zsh
-    pkgs.tmux
     pkgs.fzf
     pkgs.ripgrep
     pkgs.fd
     pkgs.bat
     pkgs.lazygit
-    pkgs.gitmux # tmux pane Git status
   ];
 
   # Development utilities

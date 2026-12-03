@@ -117,7 +117,6 @@ nix run .#home-manager -- switch --flake .
 
 # 3. (Optional) Restart affected applications
 # - Neovim: :qa and reopen
-# - Tmux: prefix + I to reload plugins
 ```
 
 ### Test Configuration Changes

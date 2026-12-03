@@ -10,7 +10,7 @@ dev-config.enable = true;
 
 # Or selectively enable programs
 dev-config.neovim.enable = true;
-dev-config.tmux.enable = false;  # Disable tmux
+dev-config.yazi.enable = false;  # Disable yazi
 ```
 
 ## Features
@@ -18,7 +18,6 @@ dev-config.tmux.enable = false;  # Disable tmux
 | Module | Description |
 |--------|-------------|
 | **neovim** | Neovim with LazyVim, LSP servers, formatters |
-| **tmux** | Terminal multiplexer with Nix-managed plugins (no TPM) |
 | **zsh** | Shell with Oh My Zsh + Powerlevel10k |
 | **git** | Git with 1Password SSH commit signing |
 | **ssh** | SSH with 1Password agent integration |
@@ -132,7 +131,6 @@ modules/home-manager/
 +-- default.nix    # Module aggregator
 +-- programs/      # Program modules, including native-tools.nix
 |   +-- neovim.nix
-|   +-- tmux.nix
 |   +-- zsh.nix
 |   +-- git.nix
 |   +-- ssh.nix

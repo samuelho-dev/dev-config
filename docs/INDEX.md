@@ -18,7 +18,6 @@ Catalog of documentation in the dev-config repository. Each top-level component 
 | [ARCHITECTURE](./ARCHITECTURE.md) | Native/Nix ownership, project linkage and update boundaries |
 | [LINTING_POLICY](./LINTING_POLICY.md) | Type-safety and linting rules (authoritative) |
 | [KEYBINDINGS_NEOVIM](./KEYBINDINGS_NEOVIM.md) | Neovim key mappings |
-| [KEYBINDINGS_TMUX](./KEYBINDINGS_TMUX.md) | Tmux key mappings |
 | [Skills correction coverage](./research/SKILLS_CORRECTION_COVERAGE.md) | Frozen-inventory corrections, native review coverage, preservation and deferred ownership/evidence |
 
 ## Nix Guides (`docs/nix/`)
@@ -42,7 +41,6 @@ Catalog of documentation in the dev-config repository. Each top-level component 
 | Component | README | Description |
 |-----------|--------|-------------|
 | ghostty | - | Ghostty terminal |
-| tmux | [README](../tmux/README.md) | Terminal multiplexer (Nix-managed plugins) |
 | zsh | [README](../zsh/README.md) | Shell (Oh My Zsh + Powerlevel10k) |
 | nvim | [README](../nvim/README.md) | Neovim (LazyVim-based) |
 | zed | - | Zed editor (Vim mode + Biome) |

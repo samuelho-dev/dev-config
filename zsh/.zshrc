@@ -89,7 +89,7 @@ source $ZSH/oh-my-zsh.sh
 
 # direnv integration - MOVED to zsh.nix with TTY checks
 # The hook now only runs in interactive TTY shells to prevent
-# gitmux/status bar subshells from triggering Nix flake evaluations
+# non-interactive subshells from triggering Nix flake evaluations
 # which caused SQLite locking errors in ~/.cache/nix/eval-cache-v6/
 
 # Fallback credential check (non-blocking)

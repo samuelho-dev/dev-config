@@ -22,7 +22,7 @@ runtimes = [ pkgs.nodejs_24 pkgs.bun pkgs.uv ];
 
 ### 2. Modules (`modules/home-manager/programs/*.nix`)
 
-Each program (neovim, tmux, git, zsh, ...) is a Home Manager module gated by a `dev-config.<program>.enable` option. Modules wire packages plus their config (symlinked dotfiles, generated settings).
+Each program (neovim, git, zsh, ...) is a Home Manager module gated by a `dev-config.<program>.enable` option. Modules wire packages plus their config (symlinked dotfiles, generated settings).
 
 ### 3. Version locking (`flake.lock`)
 
@@ -45,7 +45,7 @@ home-manager generations            # list
 /nix/store/...-home-manager-generation/activate   # re-activate an older one
 ```
 
-Dotfiles in `nvim/`, `tmux/`, etc. are **symlinked**, so editing them needs no rebuild — just reload the app. Only changes to `.nix` files require `home-manager switch`.
+Dotfiles in `nvim/`, `zsh/`, etc. are **symlinked**, so editing them needs no rebuild — just reload the app. Only changes to `.nix` files require `home-manager switch`.
 
 ## Composed vs Standalone
 

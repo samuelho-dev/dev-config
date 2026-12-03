@@ -42,10 +42,9 @@ nix run .#home-manager -- --version
 # Step 4: Activate Home Manager configuration
 log_info "Activating Home Manager (this may take 10-15 minutes on first run)..."
 log_info "Home Manager will:"
-log_info "  - Install all packages (Neovim, tmux, zsh, Docker, LSP servers, etc.)"
+log_info "  - Install all packages (Neovim, zsh, Docker, LSP servers, etc.)"
 log_info "  - Create symlinks for dotfiles"
 log_info "  - Install Oh My Zsh, Powerlevel10k, plugins"
-log_info "  - Install tmux plugins"
 log_info "  - Configure everything declaratively"
 echo ""
 
@@ -92,6 +91,5 @@ echo "  2. Run: home-manager switch --flake ~/Projects/dev-config"
 echo ""
 echo "For more information:"
 echo "  - Neovim config: nvim/README.md"
-echo "  - Tmux config: tmux/README.md"
 echo "  - Zsh config: zsh/README.md"
 echo ""
