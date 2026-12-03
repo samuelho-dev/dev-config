@@ -51,12 +51,15 @@ After native bootstrap, activation sets only the writable OMP
 profiles leave the memory backend alone.
 
 The OMP plugin manifest also pins Coordinator at
-`@samuelho-dev/coordinator@0.3.0-beta.17`. Activation installs missing plugins
+`@samuelho-dev/coordinator@0.3.0-beta.19`. Activation installs missing plugins
 only; an existing Coordinator installation needs an explicit
-`omp plugin install @samuelho-dev/coordinator@0.3.0-beta.17`. Keep its endpoint
+`omp plugin install @samuelho-dev/coordinator@0.3.0-beta.19`. Keep its endpoint
 and token in the runtime environment or private
 `~/.config/coordinator/inspector.json` (owner-only directories and 0600 file),
-never in the Nix store.
+never in the Nix store. Claude Code installs `coordinator@coordinator` from the
+`samuelho-dev/coordinator` marketplace (`ai/claude/plugins.txt`), whose MCP
+server reads that same configuration, so the shared `coordinator` MCP entry
+targets only OMP and Codex.
 
 MCP is independent: `dev-config.mcp.enable` and the enabled
 `dev-config.mcp.targets.{claude,omp,codex}` determine render targets. Select

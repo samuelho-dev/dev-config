@@ -138,11 +138,15 @@ def main():
     # The canonical names remain owned even when a profile intentionally disables
     # every server, so stale managed entries cannot survive that cutover.
     managed = set(servers) | set(json.loads(Path(os.environ["MCP_CANONICAL_SERVERS_FILE"]).read_text(encoding="utf-8"))["mcpServers"])
-    resolved = {}
+    resolved, clients = {}, {}
     for name, value in servers.items():
         if not isinstance(value, dict):
             fail("invalid MCP server: " + name)
         server = value.copy()
+        # Optional subset of targets; a name left out of a target stays managed, so its stale entry is removed there.
+        clients[name] = server.pop("targets", ["claude", "omp", "codex"])
+        if not isinstance(clients[name], list) or not set(clients[name]) <= {"claude", "omp", "codex"}:
+            fail("invalid MCP targets for " + name)
         auth = server.pop("auth", None)
         if auth is not None:
             if not isinstance(auth, dict) or not isinstance(auth.get(source), str) or not auth[source]:
@@ -174,16 +178,17 @@ def main():
 
     home = Path.home()
     outputs = {}
+    only = lambda target: {name: server for name, server in resolved.items() if target in clients[name]}
     if targets["CLAUDE"]:
-        outputs[home / ".claude.json"] = merge_json(home / ".claude.json", resolved, managed, project == "true")
+        outputs[home / ".claude.json"] = merge_json(home / ".claude.json", only("claude"), managed, project == "true")
     if targets["OMP"]:
         if shutil.which("omp") is None:
             fail("omp is required for the enabled MCP target")
-        outputs[home / ".omp/agent/mcp.json"] = merge_json(home / ".omp/agent/mcp.json", resolved, managed)
+        outputs[home / ".omp/agent/mcp.json"] = merge_json(home / ".omp/agent/mcp.json", only("omp"), managed)
     if targets["CODEX"]:
         if shutil.which("codex") is None:
             fail("codex is required for the enabled MCP target")
-        outputs[home / ".codex/config.toml"] = merge_codex(home / ".codex/config.toml", resolved, managed)
+        outputs[home / ".codex/config.toml"] = merge_codex(home / ".codex/config.toml", only("codex"), managed)
 
     # Stage every file before publishing any change; missing auth/dependencies or invalid
     # existing config leave all previously valid configurations untouched.

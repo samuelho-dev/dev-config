@@ -49,9 +49,10 @@
       }
     },
     "coordinator": {
+      "targets": ["omp", "codex"],
       "type": "stdio",
       "command": "sh",
-      "args": ["-c", "cd /tmp && exec npx -y @samuelho-dev/coordinator@0.3.0-beta.18 mcp"],
+      "args": ["-c", "cd /tmp && exec npx -y @samuelho-dev/coordinator@0.3.0-beta.19 mcp"],
       "env": { "COORDINATOR_API_URL": "https://coordinator-inspector.taile99f5b.ts.net" },
       "auth": {
         "op": "op://Dev/rex-coordinator/COORDINATOR_API_TOKEN",

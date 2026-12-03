@@ -19,7 +19,7 @@ exit 1
 SH
 chmod +x "$tmp/bin/omp" "$tmp/bin/op"
 printf '{"mcpServers":{"sentry":{"headers":{"Authorization":"old"}},"local":{"command":"local"}}}\n' > "$tmp/home/.omp/agent/mcp.json"
-printf '{"mcpServers":{"custom":{"command":"local"}},"model":"keep"}\n' > "$tmp/home/.claude.json"
+printf '{"mcpServers":{"custom":{"command":"local"},"coordinator":{"command":"stale"}},"model":"keep"}\n' > "$tmp/home/.claude.json"
 # Hand-added tables: a managed name (must be replaced) and a local server (must be kept).
 printf 'model = "keep"\n\n[mcp_servers.coordinator]\ncommand = "old"\n\n[mcp_servers.coordinator.env]\nX = "1"\n\n[mcp_servers.local]\ncommand = "local"\n' > "$tmp/home/.codex/config.toml"
 chmod 644 "$tmp/home/.omp/agent/mcp.json" "$tmp/home/.claude.json" "$tmp/home/.codex/config.toml"
@@ -40,6 +40,8 @@ expected = {'linear-server', 'effect-docs', 'vercel', 'sentry', 'posthog'}
 assert expected <= set(claude['mcpServers']) and expected <= set(omp['mcpServers'])
 assert expected <= set(codex['mcp_servers'])
 assert codex['mcp_servers']['coordinator']['env']['COORDINATOR_API_TOKEN'] == 'TEST_SECRET_COORDINATOR_987'
+# Claude gets coordinator from its marketplace plugin; the managed stale entry is removed.
+assert 'coordinator' not in claude['mcpServers'] and 'coordinator' in omp['mcpServers']
 assert codex['mcp_servers']['local'] == {'command': 'local'}
 assert omp['mcpServers']['sentry']['headers']['Authorization'] == 'Sentry-Bearer TEST_SECRET_SENTRY_987'
 assert omp['mcpServers']['posthog']['headers']['x-posthog-mcp-mode'] == 'tools'
