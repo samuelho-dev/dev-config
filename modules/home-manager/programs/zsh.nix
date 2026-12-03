@@ -77,6 +77,8 @@
       # the native/Home Manager launchers in generated .zprofile too.
       profileExtra = lib.mkIf (config.dev-config.zsh.zprofileSource == null) ''
         path=("$HOME/.local/bin" "$HOME/.nix-profile/bin" "/etc/profiles/per-user/$USER/bin" $path)
+        # Per-user Docker Desktop installs keep docker-credential-desktop here, not /usr/local/bin.
+        [[ -d "$HOME/.docker/bin" ]] && path+=("$HOME/.docker/bin")
         typeset -U path
         export PATH
       '';

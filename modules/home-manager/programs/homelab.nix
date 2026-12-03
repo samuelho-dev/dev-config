@@ -41,10 +41,27 @@
         context:
           cluster: homelab-ts
           user: tailscale-auth
+          # argocd --core reads its namespace from the current kube context.
+          namespace: argocd
       - name: admin@homelab
         context:
           cluster: homelab
           user: admin@homelab
+  '';
+
+  # What `argocd login --core` writes: the CLI talks to the cluster through the kube context, so it
+  # needs no Argo CD server login or token.
+  argocdCoreConfig = pkgs.writeText "argocd-core-config" ''
+    contexts:
+      - name: kubernetes
+        server: kubernetes
+        user: kubernetes
+    current-context: kubernetes
+    servers:
+      - server: kubernetes
+        core: true
+    users:
+      - name: kubernetes
   '';
 
   talosconfigTemplate = pkgs.writeText "homelab-talosconfig.tpl" ''
@@ -52,7 +69,7 @@
     {{ op://Dev/homelab/BEELINK_CP/talosconfig }}
   '';
 in {
-  options.dev-config.homelab.enable = lib.mkEnableOption "homelab kubeconfig and talosconfig resolved from 1Password at activation";
+  options.dev-config.homelab.enable = lib.mkEnableOption "homelab kubeconfig, talosconfig and argocd core config, with secrets resolved from 1Password at activation";
 
   config = lib.mkIf cfg.enable {
     # Kept beside ~/.kube/config (which Docker Desktop and `kubectl config` write) rather than replacing it;
@@ -60,7 +77,12 @@ in {
     home.sessionVariables.KUBECONFIG = "$HOME/.kube/config:$HOME/.kube/homelab.yaml";
 
     home.activation.generateHomelabConfig = lib.hm.dag.entryAfter ["sops-nix"] ''
-      mkdir -p "$HOME/.kube" "$HOME/.talos"
+      mkdir -p "$HOME/.kube" "$HOME/.talos" "$HOME/.config/argocd"
+
+      # Seed only: `argocd login` writes this file, so later logins and contexts are kept.
+      if [ ! -e "$HOME/.config/argocd/config" ]; then
+        install -m 600 ${argocdCoreConfig} "$HOME/.config/argocd/config"
+      fi
 
       # Keep a one-time copy of a hand-made talosconfig before dev-config takes it over.
       TALOSCONFIG_FILE="$HOME/.talos/config"
