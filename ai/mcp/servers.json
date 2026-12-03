@@ -47,6 +47,17 @@
         "op": "op://Dev/creativetoolkits/POSTHOG_MCP_TOKEN",
         "env": "POSTHOG_MCP_KEY"
       }
+    },
+    "coordinator": {
+      "type": "stdio",
+      "command": "sh",
+      "args": ["-c", "cd /tmp && exec npx -y @samuelho-dev/coordinator@0.3.0-beta.18 mcp"],
+      "env": { "COORDINATOR_API_URL": "https://coordinator-inspector.taile99f5b.ts.net" },
+      "auth": {
+        "op": "op://Dev/rex-coordinator/COORDINATOR_API_TOKEN",
+        "env": "COORDINATOR_API_TOKEN",
+        "envKey": "COORDINATOR_API_TOKEN"
+      }
     }
   }
 }
