@@ -113,7 +113,7 @@ All packages defined centrally in `pkgs/default.nix` by category:
 **1Password** (AI service keys):
 - Automation reads item `ai` in vault `Dev` by name.
 - Fetched once at Home Manager activation into mode-0600 `~/.config/sops-nix/load-env.sh` on disk; shells source it without fetching
-- Fields: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_AI_STUDIO_KEY`, `LITELLM_KEY`, `OPENROUTER_API_KEY`
+- Fields: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_AI_STUDIO_KEY`, `LITELLM_KEY`, `OPENROUTER_API_KEY`, `HINDSIGHT_API_TOKEN`
 
 **1Password automation convention:** Use human-readable vault and item names with exact field/section labels in `op://` references and CLI calls. Grant each service account only the vaults/items it needs. Never copy a vault-wide service token into PR jobs; keep operational credentials in the designated trusted workflows.
 
@@ -144,7 +144,7 @@ Reference documentation: `docs/LINTING_POLICY.md`.
    bash scripts/install.sh  # Installs Nix, Home Manager, applies config
    ```
 
-3. For secrets, create age key and decrypt:
+3. Secrets: `install.sh` fetches the sops age key from 1Password (Personal / "sops age key"). Manual fallback:
    ```bash
    mkdir -p ~/.config/sops/age
    age-keygen -o ~/.config/sops/age/keys.txt

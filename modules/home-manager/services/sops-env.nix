@@ -56,7 +56,7 @@
     if [ -n "$OP_BIN" ] && [ -f "${opServiceAccountTokenPath}" ]; then
       if OP_SERVICE_ACCOUNT_TOKEN="$(cat ${opServiceAccountTokenPath})" \
          "$OP_BIN" item get ${lib.escapeShellArg onePassAiItemId} --vault ${lib.escapeShellArg onePassAiVault} --format json \
-           --fields label=ANTHROPIC_API_KEY,label=OPENAI_API_KEY,label=GOOGLE_AI_STUDIO_KEY,label=LITELLM_KEY,label=LITELLM_CLIENT_KEY,label=OPENROUTER_API_KEY \
+           --fields label=ANTHROPIC_API_KEY,label=OPENAI_API_KEY,label=GOOGLE_AI_STUDIO_KEY,label=LITELLM_KEY,label=LITELLM_CLIENT_KEY,label=OPENROUTER_API_KEY,label=HINDSIGHT_API_TOKEN \
            --reveal 2>/dev/null \
          | ${pkgs.jq}/bin/jq -r '
              def field($label): first(.[] | select(.label == $label).value) // "";
@@ -69,7 +69,8 @@
              export("GOOGLE_AI_API_KEY"; "GOOGLE_AI_STUDIO_KEY"),
              export("LITELLM_MASTER_KEY"; "LITELLM_KEY"),
              export("LITELLM_API_KEY"; "LITELLM_CLIENT_KEY"),
-             export("OPENROUTER_API_KEY"; "OPENROUTER_API_KEY")
+             export("OPENROUTER_API_KEY"; "OPENROUTER_API_KEY"),
+             export("HINDSIGHT_API_TOKEN"; "HINDSIGHT_API_TOKEN")
            ' >> "$TMP" 2>/dev/null \
          && grep -q '^export ANTHROPIC_API_KEY=' "$TMP"; then
         KEYS_OK=1
@@ -106,6 +107,7 @@ in {
         - LITELLM_MASTER_KEY (from 1Password vault)
         - LITELLM_API_KEY (1Password LITELLM_CLIENT_KEY, application client credential)
         - OPENROUTER_API_KEY (from 1Password vault)
+        - HINDSIGHT_API_TOKEN (from 1Password vault)
       '';
     };
 
@@ -126,7 +128,11 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    home.sessionVariables.LITELLM_BASE_URL = "https://litellm.samuelho.space/v1";
+    home.sessionVariables = {
+      LITELLM_BASE_URL = "https://litellm.samuelho.space/v1";
+      # Homelab Hindsight NodePort on the tailnet (ai-dev-env hindsight chart); omp reads this env.
+      HINDSIGHT_API_URL = "http://homelab-cp.taile99f5b.ts.net:31888";
+    };
     # Generate load-env.sh at activation time (after sops-nix decrypts secrets)
     home.activation.generateLoadEnv = lib.hm.dag.entryAfter ["sops-nix"] generateLoadEnvScript;
 
