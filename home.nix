@@ -110,6 +110,10 @@ in {
     };
     sops-env.enable = isDarwin;
 
+    # Homelab kubeconfig (~/.kube/homelab.yaml) and talosconfig from 1Password Dev/homelab.
+    # Rex uses its in-cluster kubeconfig from the pod instead.
+    homelab.enable = isDarwin;
+
     # AWS CLI profiles from 1Password Dev on the personal Macs. Rex gets AWS from its pod
     # (AWS_CONFIG_FILE / AWS_SHARED_CREDENTIALS_FILE, profile ctk-operator), which overrides ~/.aws.
     aws = {

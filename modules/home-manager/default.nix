@@ -21,6 +21,7 @@
     ./programs/codex.nix
     ./programs/vercel.nix
     ./programs/aws.nix
+    ./programs/homelab.nix
     ./programs/rex.nix
     ./programs/native-tools.nix
     ./programs/mcp.nix
