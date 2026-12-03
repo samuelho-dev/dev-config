@@ -7,7 +7,6 @@
 }: {
   imports = [
     ./programs/neovim.nix
-    ./programs/tmux.nix
     ./programs/zsh.nix
     ./programs/git.nix
     ./programs/npm.nix
@@ -71,7 +70,6 @@
 
     # This module automatically enables (all can be individually disabled):
     # - Neovim with config from dev-config repo
-    # - Tmux with config from dev-config repo
     # - Zsh with config from dev-config repo
     # - Ghostty with config from dev-config repo
     # - Git configuration
@@ -80,13 +78,11 @@
     #
     # To disable specific programs:
     # dev-config.neovim.enable = false;
-    # dev-config.tmux.enable = false;
     # dev-config.ssh.enable = false;
     # dev-config.ghostty.enable = false;
     #
     # To manage configs separately (e.g., Chezmoi):
     # dev-config.neovim.configSource = null;
-    # dev-config.tmux.configSource = null;
     # dev-config.zsh.zshrcSource = null;
     # dev-config.ghostty.configSource = null;
   });

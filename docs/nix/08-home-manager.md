@@ -104,7 +104,6 @@ home-manager switch --flake ~/.config/home-manager#user@hostname
 
 # Verify installation
 nvim --version
-tmux -V
 which op
 ```
 
@@ -115,7 +114,7 @@ which op
 dev-config exposes two module sets:
 
 - `dev-config.nixosModules.default` — **system-level** (packages, Docker, users, shell)
-- `dev-config.homeManagerModules.default` — **user-level** (Neovim, tmux, zsh, git, direnv)
+- `dev-config.homeManagerModules.default` — **user-level** (Neovim, zsh, git, direnv)
 
 All options use `lib.mkDefault`, so individual components can be enabled, disabled, or
 overridden independently.
@@ -171,7 +170,7 @@ overridden independently.
 
 **What this does:**
 - System-level: installs packages, enables Docker, creates users
-- User-level: configures Neovim, tmux, zsh, git, direnv
+- User-level: configures Neovim, zsh, git, direnv
 - Config files: automatically symlinked from the dev-config repo
 
 #### Step 2: Configure Users (System-Level)
@@ -215,7 +214,7 @@ dev-config.packages.extraPackages = [
 
 # OR: disable defaults entirely and supply your own list
 dev-config.packages.enable = false;
-environment.systemPackages = [ pkgs.git pkgs.neovim pkgs.tmux ];
+environment.systemPackages = [ pkgs.git pkgs.neovim ];
 ```
 
 #### Step 4: Build and Deploy
@@ -231,7 +230,7 @@ sudo nixos-rebuild test --flake /etc/nixos#my-server
 sudo nixos-rebuild switch --flake /etc/nixos#my-server
 
 # Verify
-nvim --version && tmux -V && docker --version && op --version
+nvim --version && docker --version && op --version
 ```
 
 ## Configuration Patterns
@@ -247,7 +246,6 @@ By default, dev-config symlinks all config files:
 
   # Automatic config file symlinking:
   # ~/.config/nvim -> dev-config/nvim
-  # ~/.tmux.conf -> dev-config/tmux/tmux.conf
   # ~/.zshrc -> dev-config/zsh/.zshrc
   # ~/.zprofile -> dev-config/zsh/.zprofile
   # ~/.p10k.zsh -> dev-config/zsh/.p10k.zsh
@@ -264,21 +262,6 @@ By default, dev-config symlinks all config files:
   dev-config.neovim = {
     enable = true;
     configSource = ./my-nvim-config;  # Your custom config directory
-  };
-}
-```
-
-### Custom Tmux Configuration
-
-```nix
-{
-  imports = [ dev-config.homeManagerModules.default ];
-
-  dev-config.tmux = {
-    enable = true;
-    configSource = ./my-tmux.conf;
-    prefix = "C-b";  # Change prefix (default: C-a)
-    mouse = false;  # Disable mouse (default: true)
   };
 }
 ```
@@ -306,7 +289,7 @@ By default, dev-config symlinks all config files:
 
   # Disable programs you don't use
   dev-config = {
-    tmux.enable = false;
+    yazi.enable = false;
     direnv.enable = false;
   };
 }
@@ -461,7 +444,7 @@ By default, dev-config symlinks all config files:
 
     # Minimal server packages
     home.packages = [
-      pkgs.git neovim tmux
+      pkgs.git pkgs.neovim
       pkgs.htop
     ];
   };
@@ -497,7 +480,6 @@ home-manager switch --flake ~/.config/home-manager#user@server
   # Shared configuration for all machines
   dev-config = {
     neovim.enable = true;
-    tmux.enable = true;
     zsh.enable = true;
     git.enable = true;
     direnv.enable = true;
@@ -555,9 +537,6 @@ in
       pkgs.slack
       pkgs.zoom-us
     ]);
-
-    # Disable tmux on laptop (use terminal tabs)
-    tmux.enable = !isLaptop;
   };
 }
 ```
@@ -652,7 +631,7 @@ in
   home-manager.users.charlie = { pkgs, ... }: {
     imports = [ inputs.dev-config.homeManagerModules.default ];
     dev-config.git = { userName = "Charlie"; userEmail = "charlie@company.com"; };
-    dev-config.tmux.enable = false;  # Disable tmux for this user
+    dev-config.yazi.enable = false;  # Disable yazi for this user
   };
 }
 ```
@@ -669,7 +648,7 @@ in
 
   # Minimal system package set
   dev-config.packages.enable = false;
-  environment.systemPackages = [ pkgs.git pkgs.neovim pkgs.tmux ];
+  environment.systemPackages = [ pkgs.git pkgs.neovim ];
 
   dev-config.users.admin.enable = true;
 
@@ -679,7 +658,6 @@ in
       packages.enable = false;
       direnv.enable = false;
       neovim.enable = true;
-      tmux.enable = true;
       git = { userName = "Admin"; userEmail = "admin@server.com"; };
     };
   };
@@ -694,7 +672,6 @@ by setting each `configSource` to `null`:
 ```nix
 dev-config = {
   neovim = { enable = true; configSource = null; };
-  tmux = { enable = true; configSource = null; };
   zsh = { enable = true; zshrcSource = null; };
 };
 ```
@@ -759,16 +736,6 @@ dev-config = {
     defaultEditor = true;                            # Default
     vimAlias = true;                                 # Default
     viAlias = true;                                  # Default
-  };
-
-  tmux = {
-    enable = true;                                              # Default
-    configSource = "${inputs.dev-config}/tmux/tmux.conf";       # Default
-    gitmuxConfigSource = "${inputs.dev-config}/tmux/.gitmux.conf";  # Default
-    prefix = "C-a";                                            # Default
-    baseIndex = 1;                                             # Default
-    mouse = true;                                              # Default
-    historyLimit = 10000;                                      # Default
   };
 
   zsh = {

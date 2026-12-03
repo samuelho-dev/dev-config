@@ -11,7 +11,7 @@ are opt-in; held third-party sources are not installed without a trust decision.
 
 - **Nix** — installed automatically by `scripts/install.sh` via the
   [Determinate Systems installer](https://determinate.systems/nix-installer).
-  Nothing else is required up front (no Homebrew, Neovim, tmux, Node, etc. — Home
+  Nothing else is required up front (no Homebrew, Neovim, Node, etc. — Home
   Manager installs them).
 
 ## Install
@@ -60,9 +60,8 @@ services separately and check their intended identities/targets before
 claiming access. `flake.lock` pins Nix source revisions, not native CLI/MCP
 package versions; explicit `bash ai/bootstrap.sh update` upgrades native CLIs.
 
-Open Neovim and tmux — Nix supplies editor tools through Neovim's wrapper and
-tmux plugins through Home Manager; Lazy.nvim installs Neovim plugins on first
-launch. No Mason bootstrap or TPM is needed.
+Open Neovim — Nix supplies editor tools through Neovim's wrapper; Lazy.nvim
+installs Neovim plugins on first launch. No Mason bootstrap is needed.
 
 ## Additional Machines
 

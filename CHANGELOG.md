@@ -2,6 +2,7 @@
 
 ## Unreleased — shared toolchain and native ownership correction
 
+- Remove tmux and gitmux from every profile: the `dev-config.tmux` module (`programs.tmux`, its Nix-store plugins and the `~/.gitmux.conf` link), `pkgs.tmux`/`pkgs.gitmux` from the core set, their tool checks (including `fzf-tmux`), the `tmux/` directory, `docs/KEYBINDINGS_TMUX.md` and tmux references across docs, install output and Neovim's remote-clipboard detection. The next Home Manager activation removes the managed tmux config and gitmux link; Neovim split navigation (`<C-h/j/k/l>`) is unchanged. `dev-config.tmux.*` options no longer exist, so consumers that set them must drop those settings.
 - Offer `dev-config.session-export.enable` for authorized Rex hosts. The dedicated SSH key serves only Claude Code (`claude-projects`, `claude-sessions`), Codex (`codex-sessions`, `codex-archived`), `omp`, and `pi` JSONL modules; absent roots are empty. The personal Mac opts in; homelab reads locally and needs no exporter. Other hosts require explicit enrollment. No SSH listener or Rex tab is created.
   Pull with `rsync -rt -e 'ssh -i /path/to/dedicated-key -o IdentitiesOnly=yes -o UserKnownHostsFile=/path/to/pinned-known-hosts -o StrictHostKeyChecking=yes' -- user@host::MODULE/ destination/`. Symlink following, shell access, writes and forwarding are disabled. Deactivate the option and activate the profile to revoke the key without replacing manual entries.
 

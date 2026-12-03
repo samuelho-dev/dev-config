@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Centralized development configuration repository using **Nix + Home Manager** for declarative, reproducible dotfile and package management.
 
-**Managed configurations:** Neovim, Tmux, Ghostty, Yazi, Zsh (Oh My Zsh + Powerlevel10k), Git (1Password SSH signing), Claude Code native CLI bootstrap, Biome.
+**Managed configurations:** Neovim, Ghostty, Yazi, Zsh (Oh My Zsh + Powerlevel10k), Git (1Password SSH signing), Claude Code native CLI bootstrap, Biome.
 
 ## Essential Commands
 
@@ -51,7 +51,7 @@ flake.nix                    # Entry point: exports homeManagerModules, nixosMod
 +-- modules/
 |   +-- home-manager/        # User-level configuration modules
 |   |   +-- default.nix      # Module aggregator + global options
-|   |   +-- programs/        # Per-program modules (neovim.nix, tmux.nix, etc.)
+|   |   +-- programs/        # Per-program modules (neovim.nix, zsh.nix, etc.)
 |   |   +-- services/        # Service modules (direnv.nix, sops-env.nix)
 |   +-- nixos/               # System-level modules (for NixOS servers)
 +-- ai/                      # Source of truth for AI configs and curated skills
@@ -91,7 +91,7 @@ in {
 ### Package Management
 
 All packages defined centrally in `pkgs/default.nix` by category:
-- `core`: git, gh, jujutsu (`jj`), zsh, tmux, fzf, ripgrep, fd, bat, lazygit
+- `core`: git, gh, jujutsu (`jj`), zsh, fzf, ripgrep, fd, bat, lazygit
 - `runtimes`: nodejs_24, bun, uv
 - `utilities`: direnv, nix-direnv, jq, yq-go, gnumake, pkg-config, tree-sitter
 - `linting`: biome (editor LSPs like nixd/pyright live in neovim.nix, not here)
@@ -124,7 +124,7 @@ All packages defined centrally in `pkgs/default.nix` by category:
 
 ## Configuration Files (Dotfiles)
 
-Dotfiles in `nvim/`, `tmux/`, `zsh/`, `yazi/` are version controlled and symlinked by Home Manager. Edit them directly - no rebuild needed (just reload the application). Ghostty config is opt-in (`dev-config.ghostty.enable`, default false).
+Dotfiles in `nvim/`, `zsh/`, `yazi/` are version controlled and symlinked by Home Manager. Edit them directly - no rebuild needed (just reload the application). Ghostty config is opt-in (`dev-config.ghostty.enable`, default false).
 
 Reference documentation: `docs/LINTING_POLICY.md`.
 

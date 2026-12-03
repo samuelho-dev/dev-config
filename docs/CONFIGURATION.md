@@ -1,6 +1,6 @@
 # Configuration Guide
 
-How to customize and extend your dev-config setup. Dotfiles in `nvim/`, `tmux/`,
+How to customize and extend your dev-config setup. Dotfiles in `nvim/`,
 `zsh/`, `yazi/` are version-controlled and symlinked by Home Manager —
 edit them directly and reload the app (no rebuild needed). The `ghostty/`
 config is opt-in (`dev-config.ghostty.enable`, default false). Shared system commands
@@ -289,7 +289,6 @@ Neovim so their processes inherit the new environment. The installed native
 | Config | Path | Reload |
 |--------|------|--------|
 | Neovim | `nvim/lua/config/*.lua`, `nvim/lua/plugins/*.lua` | Restart Neovim |
-| Tmux | `modules/home-manager/programs/tmux.nix` (`extraConfig`) | `home-manager switch`, then `Prefix + r` |
 | Zsh | `zsh/.zshrc`, `zsh/.zprofile` | `source ~/.zshrc` or `exec zsh` |
 | Yazi | `yazi/` | Restart Yazi |
 
@@ -347,7 +346,7 @@ their own executables.
 
 ## Tools: LSP, Formatters, Colorscheme
 
-Tmux plugins and Neovim LSPs/formatters are **not** installed by Mason or TPM at
+Neovim LSPs/formatters are **not** installed by Mason at
 runtime — Nix provisions the binaries; Lazy.nvim manages Neovim plugins.
 
 Neovim uses the Rex Cathode Amber palette through existing Kanagawa Dragon
@@ -367,20 +366,6 @@ Nix-store symlinks.
 | alejandra | Nix | formatter (matches `nix fmt`) | `neovim.nix` |
 
 Formatter routing lives in the `conform.nvim` config in `nvim/lua/plugins/lsp.lua`.
-
-## Tmux Customization
-
-Tmux plugins are Nix-managed in `modules/home-manager/programs/tmux.nix` — there is no
-TPM and no `Prefix + I` install step. Add plugins and keybindings inside the
-`extraConfig` block of that module:
-
-```nix
-# modules/home-manager/programs/tmux.nix (extraConfig)
-bind-key C-f display-popup -E "nvim ~/notes.md"
-```
-
-Apply with `home-manager switch --flake .`, then reload the running server with
-`Prefix + r`. See `docs/KEYBINDINGS_TMUX.md`.
 
 ## Zsh Customization
 

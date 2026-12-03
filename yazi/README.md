@@ -16,7 +16,7 @@ yazi
 
 | Feature | Description |
 |---------|-------------|
-| **Image previews** | Inline images in terminal (Ghostty + tmux) |
+| **Image previews** | Inline images in terminal (Ghostty) |
 | **Fast navigation** | Vim-like keybindings (h/j/k/l) |
 | **File search** | `<C-s>` for fd, `<C-g>` for ripgrep |
 | **Neovim integration** | `<leader>fy` opens yazi floating window |
@@ -90,24 +90,15 @@ programs.yazi = {
 
 ## Image Previews
 
-Enabled automatically with Ghostty terminal + tmux.
+Enabled automatically with Ghostty terminal.
 
 **Requirements:**
 - Ghostty terminal (Kitty protocol support)
-- tmux with `allow-passthrough on`
 - ffmpegthumbnailer (video thumbnails)
 - imagemagick (image processing)
 - poppler (PDF previews)
 
 ## Troubleshooting
-
-### Images not showing
-
-Check tmux has passthrough enabled:
-```bash
-tmux show -g allow-passthrough
-# Should return: on
-```
 
 ### yy not changing directory
 

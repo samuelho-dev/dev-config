@@ -65,14 +65,13 @@ To remove, delete the line and re-run `home-manager switch --flake .`.
 
 ## Editing Config Files
 
-Dotfiles (`nvim/`, `tmux/tmux.conf`, etc.) are symlinked — no rebuild needed. Edit, then reload the app:
+Dotfiles (`nvim/`, `zsh/.zshrc`, etc.) are symlinked — no rebuild needed. Edit, then reload the app:
 
 ```bash
 nvim nvim/lua/config/keymaps.lua   # edit
 # restart nvim to pick up changes
 
-tmux source-file ~/.config/tmux/tmux.conf   # reload tmux
-source ~/.zshrc                              # reload zsh
+source ~/.zshrc   # reload zsh
 ```
 
 Only `.nix` changes require `home-manager switch --flake .`.

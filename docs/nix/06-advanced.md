@@ -71,7 +71,7 @@ Define purpose-specific shells alongside `default`:
 # flake.nix
 devShells = forAllSystems ({ pkgs, ... }: {
   default = pkgs.mkShell {
-    packages = [ pkgs.git pkgs.neovim pkgs.tmux ];
+    packages = [ pkgs.git pkgs.neovim ];
   };
 
   python = pkgs.mkShell {
