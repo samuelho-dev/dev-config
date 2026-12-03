@@ -20,13 +20,14 @@ SH
 chmod +x "$tmp/bin/omp" "$tmp/bin/op"
 printf '{"mcpServers":{"sentry":{"headers":{"Authorization":"old"}},"local":{"command":"local"}}}\n' > "$tmp/home/.omp/agent/mcp.json"
 printf '{"mcpServers":{"custom":{"command":"local"}},"model":"keep"}\n' > "$tmp/home/.claude.json"
-printf 'model = "keep"\n' > "$tmp/home/.codex/config.toml"
+# Hand-added tables: a managed name (must be replaced) and a local server (must be kept).
+printf 'model = "keep"\n\n[mcp_servers.coordinator]\ncommand = "old"\n\n[mcp_servers.coordinator.env]\nX = "1"\n\n[mcp_servers.local]\ncommand = "local"\n' > "$tmp/home/.codex/config.toml"
 chmod 644 "$tmp/home/.omp/agent/mcp.json" "$tmp/home/.claude.json" "$tmp/home/.codex/config.toml"
 export HOME="$tmp/home" PATH="$tmp/bin:$PATH" OP_MARKER="$tmp/op-called" OMP_ARG_LOG="$tmp/omp-argv"
 export DEV_CONFIG_MCP_AUTH_SOURCE=env
 export LINEAR_API_KEY=TEST_SECRET_LINEAR_987 SENTRY_MCP_KEY=TEST_SECRET_SENTRY_987
 export POSTHOG_MCP_KEY=TEST_SECRET_POSTHOG_987 VERCEL_MCP_TOKEN=TEST_SECRET_VERCEL_987
-export VERCEL_TOKEN=TEST_SECRET_LEGACY_VERCEL_987
+export VERCEL_TOKEN=TEST_SECRET_LEGACY_VERCEL_987 COORDINATOR_API_TOKEN=TEST_SECRET_COORDINATOR_987
 sh "$root/ai/mcp/apply-mcp.sh" > "$tmp/output" 2> "$tmp/error"
 test ! -e "$OP_MARKER"
 python3 - "$tmp/home" "$tmp/output" "$tmp/error" "$tmp/omp-argv" <<'PY'
@@ -38,6 +39,8 @@ codex = tomllib.loads((home / '.codex/config.toml').read_text())
 expected = {'linear-server', 'effect-docs', 'vercel', 'sentry', 'posthog'}
 assert expected <= set(claude['mcpServers']) and expected <= set(omp['mcpServers'])
 assert expected <= set(codex['mcp_servers'])
+assert codex['mcp_servers']['coordinator']['env']['COORDINATOR_API_TOKEN'] == 'TEST_SECRET_COORDINATOR_987'
+assert codex['mcp_servers']['local'] == {'command': 'local'}
 assert omp['mcpServers']['sentry']['headers']['Authorization'] == 'Sentry-Bearer TEST_SECRET_SENTRY_987'
 assert omp['mcpServers']['posthog']['headers']['x-posthog-mcp-mode'] == 'tools'
 assert claude['mcpServers']['vercel']['env']['VERCEL_TOKEN'] == 'TEST_SECRET_VERCEL_987'
@@ -93,5 +96,5 @@ omp = json.loads((home / '.omp/agent/mcp.json').read_text())
 codex = tomllib.loads((home / '.codex/config.toml').read_text())
 assert claude['model'] == 'keep' and claude['mcpServers'] == {'custom': {'command': 'local'}}
 assert omp['mcpServers'] == {'local': {'command': 'local'}}
-assert codex['model'] == 'keep' and not codex.get('mcp_servers')
+assert codex['model'] == 'keep' and codex['mcp_servers'] == {'local': {'command': 'local'}}
 PY
