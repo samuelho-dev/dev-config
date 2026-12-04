@@ -618,11 +618,10 @@ All shell configurations are version controlled and sync across machines!
 `bash scripts/install.sh` installs Nix if absent, enables flakes, and invokes
 the Home Manager app selected by this flake. The profile provisions shared
 Darwin/Linux system commands (see `pkgs/tool-checks.json`), dotfiles. It writes `~/.config/dev-config/native-tools` and
-calls `ai/bootstrap.sh install` for enabled native CLIs, including Rex Worktrees
-on the personal Mac and headless Rex profiles. Existing working installations
-are preserved; Rex Worktrees uses verified GitHub release archives for
-macOS arm64 and Linux x64, not npm or a Nix-built binary. Its managed launcher
-is `~/.local/bin/rex-worktrees`; native settings/OAuth remain separate. Skill
+calls `ai/bootstrap.sh install` for enabled native CLIs. Existing working
+installations are preserved; native settings/OAuth remain separate. Rex
+Worktrees is a single Lua file Home Manager links into `~/.config/rex` (see
+[docs/CONFIGURATION.md](docs/CONFIGURATION.md#rex-worktrees-configuration)). Skill
 sync fills individual links while preserving entire physical user skill
 directories, edited skills and unmanaged links; only recorded owned links
 still pointing at their previous target can
