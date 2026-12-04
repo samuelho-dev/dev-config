@@ -22,7 +22,19 @@ in {
   options.dev-config.omp = {
     enable = lib.mkEnableOption "Oh My Pi (omp) coding-agent CLI";
 
-    hindsight.enable = lib.mkEnableOption "Set the writable OMP memory backend to Hindsight at activation";
+    hindsight = {
+      enable = lib.mkEnableOption "Set the writable OMP memory backend to Hindsight at activation";
+
+      apiUrl = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = ''
+          Hindsight API URL written to OMP's config at activation. Null leaves it
+          to the environment (the Rex pod sets an in-cluster URL); without either,
+          OMP falls back to http://localhost:8888.
+        '';
+      };
+    };
 
     obsidian = {
       enable = lib.mkOption {
@@ -61,6 +73,10 @@ in {
         if [ -z "''${DRY_RUN_CMD:-}" ]; then
           PATH="$HOME/.local/bin:${config.home.path}/bin:$PATH" \
             omp config set memory.backend hindsight
+          ${lib.optionalString (cfg.hindsight.apiUrl != null) ''
+          PATH="$HOME/.local/bin:${config.home.path}/bin:$PATH" \
+            omp config set hindsight.apiUrl ${lib.escapeShellArg cfg.hindsight.apiUrl}
+        ''}
         fi
       ''
     );

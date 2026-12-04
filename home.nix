@@ -142,7 +142,15 @@ in {
     };
 
     yazi.enable = true;
-    omp.hindsight.enable = true;
+    omp.hindsight = {
+      enable = true;
+      # GUI-launched OMP never sources .zshenv, so bake the Mac's tailnet URL into
+      # its config; Rex keeps its in-cluster URL from the pod environment.
+      apiUrl =
+        if isDarwin
+        then config.home.sessionVariables.HINDSIGHT_API_URL
+        else null;
+    };
     rex-worktrees.enable = true;
     rex-hermes.enable = isDarwin;
 
