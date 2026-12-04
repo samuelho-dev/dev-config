@@ -31,17 +31,18 @@ dev-config.yazi.enable = false;  # Disable yazi
 
 ## Configuration
 
-Each `dev-config.omp`, `pi`, `claude-code`, `opencode`, `codex`, `vercel`
-and `rex-worktrees` enable option selects that native tool in
+Each `dev-config.omp`, `pi`, `claude-code`, `opencode`, `codex` and `vercel`
+enable option selects that native tool in
 `~/.config/dev-config/native-tools`. `native-tools.nix` invokes the one
 `ai/bootstrap.sh install` owner after Nix package installation and
 `ai/sync-skills.sh` for curated per-tool skill links. The CLIs live in writable
 `~/.local`, not Nix packages: activation only fills missing tools, never
 upgrades existing ones or enrolls OAuth. Explicit `bash ai/bootstrap.sh
 update` upgrades the selected native set; `bash ai/bootstrap.sh check`
-verifies executable availability, not account authorization. Rex Worktrees
-registers its Lua module offline before the binding loader is appended to
-the user-owned Rex init; it neither starts Rex nor reloads a running server.
+verifies executable availability, not account authorization.
+`dev-config.rex-worktrees` instead links its pinned Lua file into
+`~/.config/rex` and adds its setup block to the user-owned Rex init once; it
+neither starts Rex nor reloads a running server.
 Skill sync preserves physical directories, edited skills and unmanaged links,
 advancing only links still pointing to their recorded previous source.
 

@@ -55,12 +55,8 @@ bash ai/bootstrap.sh update   # deliberate native CLI upgrades
 ```
 
 Pass tool names to target only those tools (for example,
-`bash ai/bootstrap.sh check rex-worktrees`). Without a manifest the original
-six are selected; the personal Mac and Rex profiles explicitly enable the
-seventh. Native CLIs are writable under `~/.local`; Rex Worktrees uses a
-SHA256-verified latest release archive for macOS arm64 or Linux x64, keeps its
-bundle and notices in `~/.local/share/dev-config/rex-worktrees`, and exposes
-only its owned launcher at `~/.local/bin/rex-worktrees`. Stock macOS Bash
+`bash ai/bootstrap.sh check omp`). Without a manifest all six are selected.
+Native CLIs are writable under `~/.local`. Stock macOS Bash
 works. Home Manager installs missing selected CLIs and reconciles skill links,
 without upgrading working CLIs or plugin packages on startup.
 `ai/sync-skills.sh` fills missing individual
@@ -409,14 +405,17 @@ with no hardcoded paths, so the same config works across machines.
 ## Rex Worktrees configuration
 
 The personal Mac and headless Rex profiles enable `dev-config.rex-worktrees`.
-After native installation, Home Manager runs the upstream offline setup with
-`REX_CONFIG` (or the profile's XDG Rex `init.lua`) and the managed absolute
-`~/.local/bin/rex-worktrees` path. Upstream setup adds its marked registration
-and Lua module without polling, starting or reloading Rex. Home Manager then
-adds an exact-once loader for `~/.config/rex/dev-config.lua`, which binds
-`ctrl+alt+w` to `worktrees_open`. Both steps preserve unrelated init entries
-and refuse symlink or non-regular init files. A new Rex pod loads the actions
-at startup; this change does not activate the personal Mac profile.
+Home Manager links `~/.config/rex/rex-worktrees.lua` to the single Lua file
+pinned by commit and hash in `modules/home-manager/programs/rex.nix`, replacing
+any module the retired native installer wrote. When `REX_CONFIG` (or the
+profile's XDG Rex `init.lua`) has no `-- BEGIN rex-worktrees` block, activation
+appends one with `require("rex-worktrees").setup{}`; after that the block is
+the user's, for settings such as `roots` and `label`. Home Manager also adds an
+exact-once loader for `~/.config/rex/dev-config.lua`, which binds `ctrl+alt+w`
+to `worktrees_open`. Both steps preserve unrelated init entries and refuse
+symlink or non-regular init files. Install the profile on every machine Open
+Worktree… should reach; the popup needs a Rex server with control API revision
+17 or newer.
 
 The upstream Git flow requires Git >= 2.42; JJ workspaces additionally need
 JJ >= 0.46, which the current locked nixpkgs provides. The optional headless

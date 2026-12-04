@@ -7,12 +7,23 @@
   rexBinDir = "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS";
   rexLoader = ''require("dev-config")'';
   legacyRexLoader = "dofile(${builtins.toJSON "${config.xdg.configHome}/rex/dev-config.lua"})";
+  # Bump the commit and hash together to update the plugin.
+  rexWorktrees = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/samuelho-dev/rex-worktrees/b1ea46289c914cee6842523fae6418afbb2cae40/lua/rex-worktrees.lua";
+    hash = "sha256-3Ehrj9r2NRd4EpFmMBVVmnkAa7myWhatOov9xvEDQWc=";
+  };
 in {
-  options.dev-config.rex-worktrees.enable = lib.mkEnableOption "managed native Rex Worktrees plugin";
+  options.dev-config.rex-worktrees.enable = lib.mkEnableOption "Rex Worktrees plugin (Open Worktree…)";
   options.dev-config.rex-hermes.enable = lib.mkEnableOption "Mac palette launcher for homelab Hermes";
 
   config = lib.mkIf (config.dev-config.enable && (config.dev-config.rex-worktrees.enable || config.dev-config.rex-hermes.enable)) {
     home.sessionPath = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [rexBinDir];
+
+    # force: replaces the module the retired native installer wrote in place.
+    xdg.configFile."rex/rex-worktrees.lua" = lib.mkIf config.dev-config.rex-worktrees.enable {
+      source = rexWorktrees;
+      force = true;
+    };
 
     xdg.configFile."rex/dev-config.lua".text = ''
       ${lib.optionalString config.dev-config.rex-worktrees.enable ''rex.bind("ctrl+alt+w", "worktrees_open")''}
@@ -101,7 +112,8 @@ in {
       ''}
     '';
 
-    # The upstream setup owns only its own marked registration and Lua module.
+    # The rex-worktrees block is added once and then left to the user, who may
+    # set roots and label in it.
     home.activation.loadRexDevConfig = lib.hm.dag.entryAfter ["linkGeneration" "bootstrapNativeTools"] ''
       init="''${REX_CONFIG:-${config.xdg.configHome}/rex/init.lua}"
       loader=${lib.escapeShellArg rexLoader}
@@ -110,11 +122,13 @@ in {
         exit 1
       fi
       if [ -n "''${DRY_RUN_CMD:-}" ]; then
-        echo "Would register enabled Rex integrations and add dev-config loader to $init"
+        echo "Would add the rex-worktrees setup block and dev-config loader to $init"
       else
         ${lib.optionalString config.dev-config.rex-worktrees.enable ''
-        PATH="$HOME/.local/bin:${config.home.path}/bin:${lib.makeBinPath [pkgs.coreutils pkgs.bash]}:$PATH${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ":${rexBinDir}:/opt/homebrew/bin"}:/usr/local/bin:/usr/bin:/bin" \
-          REX_CONFIG="$init" "$HOME/.local/bin/rex-worktrees" setup --config "$init" --bin "$HOME/.local/bin/rex-worktrees"
+        if ! [ -f "$init" ] || ! ${pkgs.gnugrep}/bin/grep -Fxq -- '-- BEGIN rex-worktrees' "$init"; then
+          mkdir -p "$(dirname "$init")"
+          printf '%s\n' '-- BEGIN rex-worktrees' 'require("rex-worktrees").setup{}' '-- END rex-worktrees' >> "$init"
+        fi
       ''}
         if [ -f "$init" ]; then
           ${pkgs.gnused}/bin/sed -E -i ${lib.escapeShellArg "s|^${lib.escapeRegex legacyRexLoader}$|${rexLoader}|"} "$init"
