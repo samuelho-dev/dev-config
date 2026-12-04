@@ -118,6 +118,49 @@ mlg create my-lib        # Create library
 mlg-mcp                  # MCP server mode
 ```
 
+### terminal-browser
+
+`pkgs/terminal-browser.nix` packages the vendor's prebuilt Electron bundle
+(`terminal-browser.sh/install/dl/stable/v<version>/terminal-browser-linux-x64.tar.gz`).
+The tarball assumes a distro glibc/GTK layout; this host has none, so
+`autoPatchelfHook` rewrites the interpreter and every `NEEDED` entry to store
+paths and `makeWrapper` sets `FONTCONFIG_FILE`, because there is no
+`/etc/fonts`. That replaces the manual `patchelf` repair that the vendor
+auto-update used to erase.
+
+Enable with `dev-config.terminal-browser.enable` (Linux only in `home.nix`);
+the module installs the package and re-runs `terminal-browser setup` at
+activation so `~/.agents/skills/terminal-browser` follows the current store
+path instead of dangling after a version bump.
+
+Two consequences of installing from the store:
+
+- Never run `terminal-browser upgrade`. It pipes
+  `https://terminal-browser.sh/install` into bash, which re-creates
+  `~/.local/share/terminal-browser/app` and a `~/.local/bin/terminal-browser`
+  launcher that shadows the profile. Bump `version` and `hash` in the
+  derivation, then switch.
+- Browser state is keyed by a hash of the install root, so the store install
+  uses `~/.config/terminal-browser-<hash>`, `~/.local/share/terminal-browser-<hash>`
+  and `~/.local/state/terminal-browser-<hash>` rather than the vendor paths.
+  Copy an existing profile over once when migrating:
+
+  ```bash
+  old=~/.config/terminal-browser-8aae09e0   # vendor install hash
+  new=~/.config/terminal-browser-07061272  # hash of the store path
+  cp -a "$old/." "$new/"
+  cp ~/.local/share/terminal-browser-8aae09e0/terminal-browser.db \
+     ~/.local/share/terminal-browser-07061272/terminal-browser.db
+  ```
+
+  The store-path suffix changes with every version bump; move the directories
+  again after a bump if the saved logins matter.
+
+`chrome-sandbox` cannot be setuid in the store, so Chromium uses its
+unprivileged user-namespace sandbox (`unshare --user` must work; it does here).
+`libdrm` is not a direct `NEEDED` entry — it is listed for Electron's optional
+GPU path.
+
 ## Directory Structure
 
 ```

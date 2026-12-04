@@ -26,6 +26,7 @@
     ./programs/mcp.nix
     ./programs/biome.nix
     ./programs/python.nix
+    ./programs/terminal-browser.nix
     ./services/direnv.nix
     ./services/session-export.nix
     ./services/sops-env.nix

@@ -153,6 +153,8 @@ in {
     };
     rex-worktrees.enable = true;
     rex-hermes.enable = isDarwin;
+    # Linux bundle is the only platform built here; Macs install it themselves.
+    terminal-browser.enable = isLinux;
 
     # Optional: Add extra packages
     # packages.extraPackages = with pkgs; [ kubectl k9s ];
