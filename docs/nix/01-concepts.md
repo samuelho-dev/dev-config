@@ -17,7 +17,7 @@ This repo is a **flake** managed with **Home Manager**. Three pieces matter:
 All tools are declared once, grouped by category (`core`, `runtimes`, `utilities`, `linting`). This is the single source of truth — never scatter package references across modules.
 
 ```nix
-runtimes = [ pkgs.nodejs_24 pkgs.bun pkgs.uv ];
+runtimes = [ pkgs.nodejs_26 pkgs.bun pkgs.uv ];
 ```
 
 ### 2. Modules (`modules/home-manager/programs/*.nix`)

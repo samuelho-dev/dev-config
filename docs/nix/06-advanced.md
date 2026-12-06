@@ -80,7 +80,7 @@ devShells = forAllSystems ({ pkgs, ... }: {
   };
 
   nodejs = pkgs.mkShell {
-    packages = [ pkgs.nodejs_24 pkgs.bun ];
+    packages = [ pkgs.nodejs_26 pkgs.bun ];
     shellHook = ''echo "Node: $(node --version)"'';
   };
 });
