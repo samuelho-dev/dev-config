@@ -30,3 +30,11 @@ repository VCS policy.
 - Preserve human/unowned work. Report removed/retained/blocked; leftovers need an
   owner, reason and release condition. Age, dead PIDs and closed tabs never
   authorize deletion.
+
+## Evidence and parallel workers
+
+- Pin evidence reads to the fetched default-branch SHA: `git fetch -q origin refs/heads/<default>:refs/remotes/origin/<default>`, then `git show <sha>:<path>`. Never answer "merged" or "present" from the working tree.
+- Confirm merge state from the forge: `gh pr view <n> --repo <owner>/<repo> --json state,mergedAt,mergeCommit`. Squash merges fail ancestry checks, so do not conclude "not merged" from `git merge-base --is-ancestor` alone.
+- Verify `git remote get-url --push origin` before any push from a shared checkout. Never `--force` to repair a remote.
+- Commits are not backups for a contaminated branch. Freeze writers, preserve old heads, rebuild on a fresh branch, and replace a remote branch only with `--force-with-lease=refs/heads/<branch>:<expected-sha>` after separate approval.
+- Verify a subagent's claim against its diff (`git show <sha> --stat`, `git show <sha>:<file>`, read the added test) before relaying it. Prove fail-before in a disposable scratch worktree, not by reverting hunks in a live dirty checkout.

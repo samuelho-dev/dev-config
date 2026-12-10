@@ -2,10 +2,10 @@
 
 ## Overview
 
-dev-config owns shared developer resources: curated AI skills, MCP configuration,
+dev-config owns shared developer resources: the global AI skill set, MCP configuration,
 editor configs and linting. Home Manager selects enabled native tools, provisions
 system packages and configures MCP targets; `ai/bootstrap.sh` installs missing
-writable native CLIs in `~/.local`, and `ai/sync-skills.sh` adds curated skills
+writable native CLIs in `~/.local`, and `ai/sync-skills.sh` links the global skills
 without owning whole user skill directories. The flake's `devShellHook` links
 per-project editor settings.
 
@@ -18,8 +18,10 @@ per-project editor settings.
 ## Source Layout
 
 ### `ai/` — Centralized AI Resources (single source of truth)
-- `skills/` — curated skills derived from `mattpocock/skills`.
-  OMP autolearn skills stay machine-local in `~/.omp/agent/managed-skills`.
+- `skills/` — the global skill set: four curated skills derived from
+  `mattpocock/skills` plus cross-project skills authored here. Project skills live
+  in each repository's `.agents/skills`. OMP autolearn is off by default
+  (`dev-config.omp.autolearn.enable`), so lessons land as reviewed skill changes.
 - `hooks/` — Biome / type-safety hooks (referenced in-repo by `.claude/settings.json`)
 - `mcp/` — canonical MCP server list and profile-based Claude/OMP/Codex fan-out
 - `omp/`, `pi/`, `claude/` — native bootstrap helpers and plugin sources
@@ -39,15 +41,18 @@ executables, not auth. The standalone OMP binary must be writable in
 packages likewise remain writable in `~/.local`; Nix owns neither their binaries
 nor their native settings/OAuth. This works with stock macOS Bash.
 
-Skill reconciliation fills missing links inside each existing physical user
-directory and leaves existing directories, edited skills and unmanaged symlinks
-alone. It advances a tracked link only if it still points to its recorded
-previous target; it never replaces a whole skills directory. OMP and Pi plugin
-sources are separate from CLI binary versions: update plugin sources deliberately
-and apply them explicitly; do not expect activation or shell startup to upgrade
-existing plugins. MCP uses explicit `op` or `env` credential selection and
-profile-enabled Claude/OMP/Codex targets; it preserves working config if a
-required credential or launcher is unavailable.
+Skill reconciliation links each global skill into `~/.agents/skills` (read by
+OMP, Codex, OpenCode and Pi) and `~/.claude/skills` (Claude Code), except
+`code-review`, which stays out of Claude Code so its bundled `/code-review`
+applies. It fills missing links only, leaves physical directories, edited skills
+and unmanaged symlinks alone, and advances a tracked link only if it still points
+to its recorded previous target. A tracked link whose skill or folder is retired
+is removed while it still points there; it never replaces a whole skills
+directory. OMP and Pi plugin sources are separate from CLI binary versions:
+update plugin sources deliberately and apply them explicitly; do not expect
+activation or shell startup to upgrade existing plugins. MCP uses explicit `op`
+or `env` credential selection and profile-enabled Claude/OMP/Codex targets; it
+preserves working config if a required credential or launcher is unavailable.
 
 The shared Nix core package set provisions `jj` alongside Git (currently
 `0.42.0` from the pinned nixpkgs); it neither converts repositories nor
@@ -107,7 +112,8 @@ is a separate explicit action. MCP stdio launchers are not Nix-version-pinned.
 **Update MCP resources:** edit `ai/mcp/`, then apply Home Manager for the
 selected profile. Required auth/launcher failures preserve working config.
 Skill changes under `ai/skills/` are linked by `ai/sync-skills.sh`, which
-does not overwrite physical user skills or unmanaged links.
+does not overwrite physical user skills or unmanaged links and removes its own
+links when a skill is retired.
 
 **Re-initialize a project's editor config:**
 ```bash

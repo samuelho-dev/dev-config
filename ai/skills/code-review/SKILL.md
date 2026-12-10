@@ -16,7 +16,7 @@ Use the project's documented issue tracker. If it is unclear, ask the user befor
 
 ### 1. Pin the fixed point and review scope
 
-Resolve the user's commit, branch or tag to a commit (`git rev-parse --verify '<fixed-point>^{commit}'`) and record its SHA, the current `HEAD` SHA, and the comparison base. Ask for the fixed point if absent; `/implement` may explicitly pass `HEAD` for its uncommitted work. Preserve the user's requested semantics: three-dot uses `git merge-base <fixed-point> HEAD`; a comparison to an exact commit uses that commit itself. Do not silently substitute one for the other.
+Resolve the user's commit, branch or tag to a commit (`git rev-parse --verify '<fixed-point>^{commit}'`) and record its SHA, the current `HEAD` SHA, and the comparison base. Ask for the fixed point if absent; a caller may explicitly pass `HEAD` to review uncommitted work. Preserve the user's requested semantics: three-dot uses `git merge-base <fixed-point> HEAD`; a comparison to an exact commit uses that commit itself. Do not silently substitute one for the other.
 
 Choose and state the mode before gathering input:
 
