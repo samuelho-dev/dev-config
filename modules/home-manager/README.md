@@ -46,10 +46,11 @@ neither starts Rex nor reloads a running server.
 Skill sync preserves physical directories, edited skills and unmanaged links,
 advancing only links still pointing to their recorded previous source.
 
-Personal Mac and headless Rex also select `dev-config.omp.hindsight.enable`.
-After native bootstrap, activation sets only the writable OMP
-`memory.backend` to `hindsight`; model settings remain user-editable. Other
-profiles leave the memory backend alone.
+Personal Mac and headless Rex also select `dev-config.omp.hindsight.enable` and
+`dev-config.omp.autolearn.enable`. After native bootstrap, activation sets the
+writable OMP `memory.backend` to `hindsight` and `autolearn.enabled` to `true`;
+model settings remain user-editable. Other profiles leave the memory backend
+alone and keep autolearn off.
 
 The OMP plugin manifest also pins Coordinator at
 `@samuelho-dev/coordinator@0.3.0-beta.19`. Activation installs missing plugins

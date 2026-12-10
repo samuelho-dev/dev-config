@@ -21,7 +21,8 @@ per-project editor settings.
 - `skills/` — the global skill set: four curated skills derived from
   `mattpocock/skills` plus cross-project skills authored here. Project skills live
   in each repository's `.agents/skills`. OMP autolearn is off by default
-  (`dev-config.omp.autolearn.enable`), so lessons land as reviewed skill changes.
+  (`dev-config.omp.autolearn.enable`); the personal Mac and Rex turn it on, so
+  lessons land as machine-local managed skills there.
 - `hooks/` — Biome / type-safety hooks (referenced in-repo by `.claude/settings.json`)
 - `mcp/` — canonical MCP server list and profile-based Claude/OMP/Codex fan-out
 - `omp/`, `pi/`, `claude/` — native bootstrap helpers and plugin sources
