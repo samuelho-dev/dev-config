@@ -22,6 +22,8 @@ in {
   options.dev-config.omp = {
     enable = lib.mkEnableOption "Oh My Pi (omp) coding-agent CLI";
 
+    autolearn.enable = lib.mkEnableOption "OMP autolearn, which writes machine-local managed skills (off: lessons land as reviewed repo skills)";
+
     hindsight = {
       enable = lib.mkEnableOption "Set the writable OMP memory backend to Hindsight at activation";
 
@@ -80,6 +82,13 @@ in {
         fi
       ''
     );
+
+    home.activation.configureOmpAutolearn = lib.hm.dag.entryAfter ["bootstrapNativeTools"] ''
+      if [ -z "''${DRY_RUN_CMD:-}" ]; then
+        PATH="$HOME/.local/bin:${config.home.path}/bin:$PATH" \
+          omp config set autolearn.enabled ${lib.boolToString cfg.autolearn.enable}
+      fi
+    '';
 
     home.activation.configureObsidianVault = lib.mkIf cfg.obsidian.enable (
       lib.hm.dag.entryAfter ["writeBoundary"] ''
