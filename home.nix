@@ -151,6 +151,7 @@ in {
         then config.home.sessionVariables.HINDSIGHT_API_URL
         else null;
     };
+    omp.autolearn.enable = true;
     rex-worktrees.enable = true;
     rex-hermes.enable = isDarwin;
     # Linux bundle is the only platform built here; Macs install it themselves.
