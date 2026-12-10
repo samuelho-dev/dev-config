@@ -40,6 +40,10 @@ nix flake update
 nix develop
 ```
 
+- Pass `--flake path:.` only for an untracked checkout, after reviewing what it contains ([INSTALLATION.md](docs/INSTALLATION.md)).
+- Run `home-manager switch` unpiped and check its exit status; piping it through `head` or `grep` can kill activation mid-write.
+- On Rex use `.#rex`: bare `--flake .` tries the hostname-keyed attribute first, and pod hostnames change on restart.
+
 ## Architecture
 
 ### Flake Structure
@@ -56,7 +60,7 @@ flake.nix                    # Entry point: exports homeManagerModules, nixosMod
 |   +-- nixos/               # System-level modules (for NixOS servers)
 +-- ai/                      # Source of truth for AI configs and curated skills
 |   +-- claude/              # Native writable CLI bootstrap only; preserves existing installs
-|   +-- skills/              # Curated upstream-derived skills (installation managed separately)
+|   +-- skills/              # Global skills (ai/skills/*), synced to agent dirs by ai/sync-skills.sh
 |   +-- hooks/               # PostToolUse/UserPromptSubmit hooks (referenced in-repo)
 +-- .claude/                 # Project-level Claude Code config (NOT commands/agents)
 |   +-- settings.json        # Project hooks (references ai/hooks/)

@@ -58,8 +58,8 @@ Catalog of documentation in the dev-config repository. Each top-level component 
 `ai/bootstrap.sh install|update|check` owns writable OMP, Pi, Claude,
 OpenCode, Codex and Vercel CLIs for the enabled profile manifest; no
 independent per-agent startup installer upgrades them. `ai/sync-skills.sh`
-reconciles individual curated links without replacing physical user
-directories or unmanaged edits. `ai/mcp/` fans out profile-selected
-Claude/OMP/Codex targets with explicit `op` or `env` auth and preserves
-working config on missing required input. [Configuration](./CONFIGURATION.md)
+links the global skills into `~/.agents/skills` and `~/.claude/skills` without
+replacing physical user directories or unmanaged edits. `ai/mcp/` fans out
+profile-selected Claude/OMP/Codex targets with explicit `op` or `env` auth and
+preserves working config on missing required input. [Configuration](./CONFIGURATION.md)
 distinguishes native Vercel OAuth from the MCP child's token.

@@ -57,24 +57,48 @@ fi
 [ ! -e "$HOME/npm-invocations" ] && [ -L "$HOME/.local/bin/codex" ]
 mkdir -p "$HOME/.claude/skills/research"
 printf 'my edits\n' > "$HOME/.claude/skills/research/SKILL.md"
-mkdir -p "$HOME/.agents/skills"
+mkdir -p "$HOME/.agents/skills" "$HOME/.codex/skills" "$HOME/.local/state/dev-config"
 ln -s /nix/store/legacy/ai/skills/research "$HOME/.agents/skills/research"
+# Links an earlier sync recorded: a retired skill, a retired folder, Claude's
+# code-review, and a recorded link the user has since repointed.
+ln -s /nix/store/legacy/ai/skills/grill-me "$HOME/.agents/skills/grill-me"
+ln -s /nix/store/legacy/ai/skills/research "$HOME/.codex/skills/research"
+ln -s /nix/store/legacy/ai/skills/code-review "$HOME/.claude/skills/code-review"
+ln -s /elsewhere/handoff "$HOME/.codex/skills/handoff"
+printf '%s\t%s\n' \
+  "$HOME/.agents/skills/grill-me" /nix/store/legacy/ai/skills/grill-me \
+  "$HOME/.codex/skills/research" /nix/store/legacy/ai/skills/research \
+  "$HOME/.claude/skills/code-review" /nix/store/legacy/ai/skills/code-review \
+  "$HOME/.codex/skills/handoff" /nix/store/legacy/ai/skills/handoff \
+  > "$HOME/.local/state/dev-config/skill-links"
 bash "$source_dir/sync-skills.sh"
 [ "$(cat "$HOME/.claude/skills/research/SKILL.md")" = 'my edits' ]
 [ ! -e "$HOME/.claude/skills/research/agents" ]
-[ -L "$HOME/.claude/skills/domain-modeling" ]
+[ -L "$HOME/.claude/skills/resolving-merge-conflicts" ]
+[ ! -L "$HOME/.claude/skills/code-review" ]
+[ -L "$HOME/.agents/skills/code-review" ]
 [ "$(readlink "$HOME/.agents/skills/research")" = /nix/store/legacy/ai/skills/research ]
-[ -L "$HOME/.agents/skills/domain-modeling" ]
-old=$(readlink "$HOME/.agents/skills/domain-modeling")
+[ ! -L "$HOME/.agents/skills/grill-me" ]
+[ ! -L "$HOME/.codex/skills/research" ]
+[ "$(readlink "$HOME/.codex/skills/handoff")" = /elsewhere/handoff ]
+if grep -q -e grill-me -e /.codex/ "$HOME/.local/state/dev-config/skill-links"; then
+  echo 'retired skill links stayed recorded' >&2; exit 1
+fi
+for retired in .omp/skills .pi/agent/skills .config/opencode/skills; do
+  [ ! -e "$HOME/$retired" ]
+done
+[ -L "$HOME/.agents/skills/resolving-merge-conflicts" ]
+old=$(readlink "$HOME/.agents/skills/resolving-merge-conflicts")
 mkdir -p "$fixture/next/skills"
 cp "$source_dir/sync-skills.sh" "$fixture/next/sync-skills.sh"
-cp -R "$source_dir/skills/domain-modeling" "$fixture/next/skills/"
+cp -R "$source_dir/skills/resolving-merge-conflicts" "$fixture/next/skills/"
 bash "$fixture/next/sync-skills.sh"
-[ "$(readlink "$HOME/.agents/skills/domain-modeling")" = "$fixture/next/skills/domain-modeling" ]
+[ "$(readlink "$HOME/.agents/skills/resolving-merge-conflicts")" = "$fixture/next/skills/resolving-merge-conflicts" ]
 [ "$(readlink "$HOME/.agents/skills/research")" = /nix/store/legacy/ai/skills/research ]
-ln -sfn "$old" "$HOME/.agents/skills/domain-modeling"
+[ ! -L "$HOME/.agents/skills/diagnosing-bugs" ]
+ln -sfn "$old" "$HOME/.agents/skills/resolving-merge-conflicts"
 bash "$fixture/next/sync-skills.sh"
-[ "$(readlink "$HOME/.agents/skills/domain-modeling")" = "$old" ]
+[ "$(readlink "$HOME/.agents/skills/resolving-merge-conflicts")" = "$old" ]
 export HOME="$fixture/failed-home" OMP_FAKE_PARTIAL=1
 mkdir -p "$HOME"
 if bash "$source_dir/omp/install.sh" install >/dev/null 2>&1; then

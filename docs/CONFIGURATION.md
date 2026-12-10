@@ -59,10 +59,11 @@ Pass tool names to target only those tools (for example,
 Native CLIs are writable under `~/.local`. Stock macOS Bash
 works. Home Manager installs missing selected CLIs and reconciles skill links,
 without upgrading working CLIs or plugin packages on startup.
-`ai/sync-skills.sh` fills missing individual
-links in physical user skill directories; it never replaces those directories,
-edited skills or unmanaged links. It advances only owned links still pointing
-to their recorded previous source.
+`ai/sync-skills.sh` links each global skill into `~/.agents/skills` and
+`~/.claude/skills` (`code-review` is skipped there so Claude Code keeps its
+bundled `/code-review`). It never replaces physical directories, edited skills or
+unmanaged links, advances only owned links still pointing to their recorded
+previous source, and removes owned links for retired skills or folders.
 
 `flake.lock` locks Nix input revisions, not direct native CLI versions or
 MCP stdio packages. Explicitly update native CLIs via `ai/bootstrap.sh update`,
