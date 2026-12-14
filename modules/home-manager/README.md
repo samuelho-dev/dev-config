@@ -53,7 +53,7 @@ model settings remain user-editable. Other profiles leave the memory backend
 alone and keep autolearn off.
 
 The OMP plugin manifest also pins Coordinator at
-`@samuelho-dev/coordinator@0.3.0-beta.20`. Activation installs missing plugins
+`@samuelho-dev/coordinator@0.3.0-beta.21`. Activation installs missing plugins
 and reinstalls pinned ones whose installed version differs; running sessions
 keep the old plugin until they reload or restart. Keep its endpoint
 and token in the runtime environment or private
