@@ -11,6 +11,7 @@
   { "command": "fd", "args": ["--version"] },
   { "command": "bat", "args": ["--version"] },
   { "command": "lazygit", "args": ["--version"] },
+  { "command": "hunk", "args": ["--version"] },
   { "command": "direnv", "args": ["version"] },
   { "command": "zoxide", "args": ["--version"] },
   { "command": "jq", "args": ["--version"] },

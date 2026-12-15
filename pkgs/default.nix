@@ -14,6 +14,7 @@
     pkgs.fd
     pkgs.bat
     pkgs.lazygit
+    (pkgs.callPackage ./hunk.nix {})
   ];
 
   # Development utilities
