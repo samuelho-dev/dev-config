@@ -63,5 +63,8 @@
     neovim.enable = lib.mkDefault true;
   };
 
+  # Keep user identity, signing, and any private settings in jj/config.toml.
+  xdg.configFile."jj/conf.d/50-dev-config.toml".source = ../../../jj/dev-config.toml;
+
   programs.home-manager.enable = true;
 }

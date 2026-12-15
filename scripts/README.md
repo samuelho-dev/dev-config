@@ -29,6 +29,9 @@ nix run .#home-manager -- switch --flake .
 |--------|---------|----------|
 | `install.sh` | Bootstrap Nix and activate selected Home Manager profile | First run varies |
 | `ai/bootstrap.sh` | Install missing, explicitly update, or check native CLIs | Varies |
+| `check-home-profiles.sh` | Evaluate Mac, Rex, and work profiles without activation | Seconds |
+| `jj-prepare-stack.sh` | Preview or prepare the current workspace’s named JJ stack | Seconds |
+| `atuin-omp-trial.sh` | Launch or search a separate OMP profile with local command history | On demand |
 | `validate-linting-config.sh` | Pre-commit linting guard | Automatic |
 
 ## Script Details

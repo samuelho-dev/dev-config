@@ -115,35 +115,27 @@
           export DIRENV_LOG_FORMAT=""
         '')
 
-        # Lightweight direnv export for non-interactive shells (mkOrder 590)
-        # Provides environment variables without full hook evaluation
-        # This enables Claude Code Bash tool to access .env vars without triggering
-        # expensive Nix flake evaluations that cause SQLite locking
-        (lib.mkOrder 590 ''
-          # Export direnv environment in non-interactive shells (like Bash tool)
-          # Uses 'direnv export' instead of hook to skip Nix flake evaluation
-          if [[ ! -o interactive ]] && [ -f .envrc ] && (( ''${+commands[direnv]} )); then
-            # Allow direnv for current directory (silent, idempotent)
-            direnv allow . 2>/dev/null || true
-            # Export environment without hook (no Nix evaluation)
-            eval "$(direnv export bash 2>/dev/null)" || true
+        # Noninteractive commands can use `direnv exec` after explicit approval.
+        (lib.mkIf config.dev-config.direnv.enable (lib.mkOrder 600 ''
+          if [[ -o interactive && -t 0 && -t 1 ]] && (( ''${+commands[direnv]} )); then
+            if [[ ''${DEV_CONFIG_DIRENV_INSTANT:-0} == 1 ]]; then
+              if (( ''${+commands[direnv-instant-pilot]} )); then
+                # Project environments can replace PATH, but the hook still needs both binaries.
+                typeset -g __dev_config_direnv_instant=$commands[direnv-instant-pilot]
+                direnv-instant() {
+                  DIRENV_INSTANT_DIRENV="${lib.getExe config.dev-config.direnv.package}" \
+                    "$__dev_config_direnv_instant" "$@"
+                }
+                export DIRENV_INSTANT_USE_CACHE=0
+                eval "$(direnv-instant hook zsh)"
+              else
+                print -u2 'DEV_CONFIG_DIRENV_INSTANT=1 requires the direnv-instant-pilot package.'
+              fi
+            else
+              eval "$(direnv hook zsh)"
+            fi
           fi
-        '')
-
-        # Direnv hook with subshell prevention (mkOrder 600)
-        # Must run after early init but before compinit
-        (lib.mkOrder 600 ''
-          # Direnv hook with subshell prevention
-          # Prevents non-interactive subshells from triggering Nix flake evaluations
-          # which cause SQLite locking errors in ~/.cache/nix/eval-cache-v6/
-          #
-          # Checks:
-          # - [[ -o interactive ]]: Only run in interactive shells
-          # - [[ -t 0 ]] && [[ -t 1 ]]: stdin/stdout connected to TTY (not a pipe/subshell)
-          if [[ -o interactive ]] && [[ -t 0 ]] && [[ -t 1 ]] && (( ''${+commands[direnv]} )); then
-            eval "$(direnv hook zsh)"
-          fi
-        '')
+        ''))
 
         # Additional initialization (runs after compinit - default order ~1000)
         ''

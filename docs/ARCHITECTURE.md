@@ -71,7 +71,7 @@ writers, and files before any explicitly authorized release/removal.
 
 On `nix develop`, `lib.devShellHook` (in `flake.nix`) performs exactly:
 
-- creates `.envrc` (`use flake`) and auto-`direnv allow`
+- creates `.envrc` (`use flake`) when absent; review it and run `direnv allow`
 - symlinks `.zed -> ${dev-config}/zed` (full-directory symlink; no internal relative
   paths)
 - generates `biome.json` extending `~/.config/biome/biome.json` if missing

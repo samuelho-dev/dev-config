@@ -13,6 +13,8 @@
   { "command": "lazygit", "args": ["--version"] },
   { "command": "hunk", "args": ["--version"] },
   { "command": "direnv", "args": ["version"] },
+  { "command": "nu", "args": ["--version"] },
+  { "command": "asciinema", "args": ["--version"] },
   { "command": "zoxide", "args": ["--version"] },
   { "command": "jq", "args": ["--version"] },
   { "command": "yq", "args": ["--version"] },

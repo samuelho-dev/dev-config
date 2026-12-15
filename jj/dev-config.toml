@@ -1,0 +1,6 @@
+[aliases]
+tug = ["bookmark", "advance", "--to", "@-"]
+retrunk = ["rebase", "--branch", "@", "--onto", "trunk()"]
+
+[template-aliases]
+"format_timestamp(timestamp)" = "timestamp.ago()"

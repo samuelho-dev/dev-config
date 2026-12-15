@@ -65,16 +65,9 @@
     # No project-level AI config sync is performed by this hook.
     lib.devShellHook = ''
       # ====== Setup direnv for zsh integration ======
-      # Creates .envrc so direnv loads the flake into your shell
-      if [ ! -f .envrc ]; then
-        echo "use flake" > .envrc
-        printf "✓ Created .envrc (run 'direnv allow' to enable)\n"
-      fi
-      # Auto-allow if direnv is available and .envrc exists but not allowed
-      if command -v direnv &>/dev/null && [ -f .envrc ]; then
-        if ! direnv status 2>/dev/null | grep -q "Found RC allowed true"; then
-          direnv allow 2>/dev/null || true
-        fi
+      # Create a starter only; direnv's approval is a separate user action.
+      if [ ! -e .envrc ] && [ ! -L .envrc ] && (set -C; printf '%s\n' 'use flake' > .envrc); then
+        printf "✓ Created .envrc (review it, then run 'direnv allow')\n"
       fi
 
       # ====== Editor Configs (symlink from dev-config Nix store) ======
@@ -126,6 +119,7 @@
           name = "dev-config-packages";
           paths = getDevPackages pkgs;
         };
+        direnv-instant-pilot = import ./pkgs/direnv-instant-pilot.nix {inherit pkgs;};
       }
       // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
         dagu-worker = let

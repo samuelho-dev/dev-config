@@ -186,7 +186,7 @@ Auto-creates project-level editor configurations on `nix develop`:
 
 | Directory | Contents | Purpose | Management |
 |-----------|----------|---------|------------|
-| `.envrc` | `use flake` | direnv loads the flake into the shell | Created if missing, then auto-`direnv allow` |
+|`.envrc`|`use flake`|direnv loads the flake into the shell|Created if missing; review and run `direnv allow` explicitly|
 | `.zed/` | Full Zed editor config | Zed editor configuration | Symlinked from Nix store (read-only) |
 | `biome.json` | Extends `~/.config/biome/` | Biome formatter/linter | Auto-generated if missing |
 

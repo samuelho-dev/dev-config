@@ -30,7 +30,7 @@ There are exactly five categories. Each is a plain list of packages.
 |----------|----------|
 | **core** | git, gh, jujutsu (`jj`), zsh, fzf, ripgrep, fd, bat, lazygit, hunk |
 | **runtimes** | nodejs, pnpm, bun |
-| **utilities** | direnv, nix-direnv, zoxide, jq, yq-go, gnumake, pkg-config, tree-sitter |
+| **utilities** | direnv, nix-direnv, Nushell, asciinema, zoxide, jq, yq-go, gnumake, pkg-config, tree-sitter |
 | **linting** | biome |
 | **cloud** | docker-client, terraform, 1password-cli, stripe-cli, awscli2, cloudflared, kubectl, kubernetes-helm, k9s, argocd, supabase-cli, postgresql (`psql`), talosctl, doctl, hcloud, kubeseal, kubeconform, kustomize, sops, age, cilium-cli |
 

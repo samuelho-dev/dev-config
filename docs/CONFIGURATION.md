@@ -421,3 +421,82 @@ Worktree… should reach; the popup needs a Rex server with control API revision
 The upstream Git flow requires Git >= 2.42; JJ workspaces additionally need
 JJ >= 0.46, which the current locked nixpkgs provides. The optional headless
 JJ flow shares the lock's JJ on every configuration.
+
+## JJ Stack Preparation
+
+All profiles install `jj/conf.d/50-dev-config.toml` without replacing
+`jj/config.toml`. `jj tug` advances the closest local bookmark(s) to `@-`;
+`jj tug exact:<bookmark>` advances just the named bookmark. `jj retrunk`
+rebases the current branch onto locally known `trunk()`. Neither fetches nor
+pushes. Log timestamps are relative; repo settings and later drop-ins can
+override them.
+
+The personal Mac and Rex profiles add **Prepare JJ Stack…** to the Rex
+palette. It uses the focused block’s workspace on the session host. Choose a
+bookmark and confirm the preview. It refuses a stale preview, pre-existing
+conflicts, or a rebase that would also rewrite another branch or workspace.
+If a rebase introduces conflicts, it stops before advancing the bookmark.
+It requires Rex Server 1.0.2-preview.1 or later on the action/session path.
+
+```bash
+jj-prepare-stack --check feature/name
+jj-prepare-stack --apply feature/name
+rex do jj_prepare_stack bookmark=feature/name --json
+rex do jj_prepare_stack bookmark=feature/name apply=true --json
+```
+
+The check is read-only and returns JSON. An opt-in hook can use the same
+command with the exact task bookmark; pass the preview’s `operation` as the
+final `--apply` argument to reject a changed repository. Run mutation only
+after the workspace owner has released any concurrent writer. Fetching and
+publishing remain separate.
+
+## Agent Task Handoffs
+
+The default OMP profile gets `/plan-reviewable-tasks`, `/triage-open-work`,
+and `/review-task-inbox`. Use a spec or existing issue for numbered work.
+Give independent workers separate Rex worktrees; a worker reports its exact
+revision, checks, results, and artifact links through the existing handoff.
+Review the task by ID and revision rather than re-reading the session.
+The triage and review templates do not publish or change tracker state.
+
+Use named Rex tabs for background work. OMP sends native status updates
+(OSC 7501); no second notifier is installed. Rex’s resume rule is separate
+(OSC 7577): only the standalone `~/.local/bin/omp --restore` in the default
+session directory is trusted, under `~/Projects` and `~/.omp/wt` on personal
+Macs or `~/workspace` on Rex. The rule does not trust additional arguments,
+alternate profiles, or other executable paths. To turn it off, set
+`dev-config.rex-omp-resume.directories = [];`. Check
+`rex block call -b "$REX_BLOCK" program_resume_records` from a disposable
+OMP tab before testing a server restart. A resumed conversation is not the
+old process or its environment.
+
+## Shell Tools and Pilots
+
+Nushell (`nu`) and `asciinema` are available in the shared toolchain. Zsh
+remains the login shell. For structured inspection, try
+`nu -c 'gh issue list --json number,title | from json'`; use
+`asciinema rec demo.cast` and `asciinema play demo.cast` for a local,
+reviewable terminal fixture.
+
+On the personal and Rex profiles, Atuin provides local `Ctrl+R`,
+without sync, output capture, or up-arrow replacement. The separate
+`atuin-omp-trial` command installs the official Bash-tool history hook only
+in the `atuin-trial` OMP profile, then launches it. It has its own Atuin
+state directory and no MCP installation. `atuin-omp-trial --setup` only
+installs the hook; `atuin-omp-trial --history` reads that profile’s command
+history. Sign into the named profile separately if needed. Use a test
+workspace and avoid commands containing credentials.
+
+The managed Zsh hook stays synchronous by default. From this checkout,
+try the Rex-capable `direnv-instant` pilot in one terminal:
+
+```bash
+nix shell .#direnv-instant-pilot -c env DEV_CONFIG_DIRENV_INSTANT=1 zsh -il
+```
+
+Exit that shell to leave the pilot. The pilot uses only fresh exports for
+that shell. Wait for the environment before running the first command
+after entering a project. Neither hook auto-approves `.envrc`. After
+reviewing and explicitly allowing a file, use `direnv exec . <command>`
+when a noninteractive agent or script needs the project environment.

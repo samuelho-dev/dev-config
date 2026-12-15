@@ -8,6 +8,8 @@ local app_clients = { { info = { kind = "cli", name = "rex" } }, { info = { kind
 local fake
 fake = {
   bind = function() end,
+  set = function() end,
+  match = { under = function(dir) return dir end },
   action = function(action)
     if action.name == "hermes_open" then run = action.run end
   end,
