@@ -61,6 +61,7 @@ fresh-host Helm pin.
 - **fzf** - Fuzzy finder (Telescope)
 - **ripgrep** (rg) - Fast grep (Telescope live_grep)
 - **lazygit** - Git TUI
+- **[Hunk](https://www.hunk.dev/)** - Review Git and Jujutsu changes in the terminal with `hunk diff`
 - **make** - Build tools (telescope-fzf-native)
 - **node** - Node.js runtime (Mermaid CLI)
 - **npm** - Node package manager
