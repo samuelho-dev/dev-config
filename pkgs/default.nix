@@ -21,6 +21,8 @@
   utilities = [
     pkgs.direnv
     pkgs.nix-direnv
+    pkgs.nushell
+    pkgs.asciinema
     pkgs.zoxide # Yazi directory-jump keybinding
     pkgs.jq
     pkgs.yq-go

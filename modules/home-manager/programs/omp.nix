@@ -54,7 +54,12 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    home.file.".omp/agent/RULES.md".source = rulesFileSrc;
+    home.file = {
+      ".omp/agent/RULES.md".source = rulesFileSrc;
+      ".omp/agent/prompts/plan-reviewable-tasks.md".source = ../../../ai/omp/prompts/plan-reviewable-tasks.md;
+      ".omp/agent/prompts/review-task-inbox.md".source = ../../../ai/omp/prompts/review-task-inbox.md;
+      ".omp/agent/prompts/triage-open-work.md".source = ../../../ai/omp/prompts/triage-open-work.md;
+    };
 
     # The shared bootstrap owns the standalone CLI; plugins follow only after it succeeds.
     home.activation.installOmpPlugins = lib.hm.dag.entryAfter ["bootstrapNativeTools"] ''

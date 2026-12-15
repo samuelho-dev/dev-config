@@ -1,0 +1,44 @@
+name: Home Manager profiles
+
+on:
+  pull_request:
+    paths: &profile-paths
+      - '.github/workflows/home-profiles.yml'
+      - 'flake.*'
+      - '*.nix'
+      - 'biome.json'
+      - 'modules/**'
+      - 'pkgs/**'
+      - 'ai/**'
+      - 'scripts/**'
+      - 'biome/**'
+      - 'nvim/**'
+      - 'zsh/**'
+      - 'ghostty/**'
+      - 'yazi/**'
+      - 'secrets/**'
+  push:
+    branches: [main]
+    paths: *profile-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: home-profiles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        with:
+          determinate: false
+      - name: Evaluate every Home Manager activation derivation
+        run: bash scripts/check-home-profiles.sh

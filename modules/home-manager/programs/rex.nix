@@ -7,17 +7,29 @@
   rexBinDir = "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS";
   rexLoader = ''require("dev-config")'';
   legacyRexLoader = "dofile(${builtins.toJSON "${config.xdg.configHome}/rex/dev-config.lua"})";
+  resumeDirs = config.dev-config.rex-omp-resume.directories;
+  prepareStack = pkgs.writeShellApplication {
+    name = "jj-prepare-stack";
+    runtimeInputs = [pkgs.jujutsu pkgs.jq];
+    text = builtins.readFile ../../../scripts/jj-prepare-stack.sh;
+  };
   # Bump the commit and hash together to update the plugin.
   rexWorktrees = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/samuelho-dev/rex-worktrees/b1ea46289c914cee6842523fae6418afbb2cae40/lua/rex-worktrees.lua";
     hash = "sha256-3Ehrj9r2NRd4EpFmMBVVmnkAa7myWhatOov9xvEDQWc=";
   };
 in {
-  options.dev-config.rex-worktrees.enable = lib.mkEnableOption "Rex Worktrees plugin (Open Worktree…)";
+  options.dev-config.rex-worktrees.enable = lib.mkEnableOption "Rex Worktrees plugin and JJ stack preparation";
   options.dev-config.rex-hermes.enable = lib.mkEnableOption "Mac palette launcher for homelab Hermes";
+  options.dev-config.rex-omp-resume.directories = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [];
+    description = "Project roots where Rex may resume the standalone OMP default profile. Empty disables the rule.";
+  };
 
-  config = lib.mkIf (config.dev-config.enable && (config.dev-config.rex-worktrees.enable || config.dev-config.rex-hermes.enable)) {
+  config = lib.mkIf (config.dev-config.enable && (config.dev-config.rex-worktrees.enable || config.dev-config.rex-hermes.enable || resumeDirs != [])) {
     home.sessionPath = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [rexBinDir];
+    home.packages = lib.optionals config.dev-config.rex-worktrees.enable [prepareStack];
 
     # force: replaces the module the retired native installer wrote in place.
     xdg.configFile."rex/rex-worktrees.lua" = lib.mkIf config.dev-config.rex-worktrees.enable {
@@ -26,7 +38,20 @@ in {
     };
 
     xdg.configFile."rex/dev-config.lua".text = ''
-      ${lib.optionalString config.dev-config.rex-worktrees.enable ''rex.bind("ctrl+alt+w", "worktrees_open")''}
+      ${lib.optionalString config.dev-config.rex-worktrees.enable ''
+        rex.bind("ctrl+alt+w", "worktrees_open")
+        ${builtins.readFile ./rex-prepare-stack.lua}
+      ''}
+      ${lib.optionalString (resumeDirs != []) ''
+        rex.set("resume.trust.dev-config-omp", {
+          command = {
+            ${builtins.toJSON "${config.home.homeDirectory}/.local/bin/omp"},
+            "--restore",
+            rex.match.under(${builtins.toJSON "${config.home.homeDirectory}/.omp/agent/sessions"}),
+          },
+          dir = { ${lib.concatMapStringsSep ", " builtins.toJSON resumeDirs} },
+        })
+      ''}
       ${lib.optionalString config.dev-config.rex-hermes.enable ''
         rex.action{
           name = "hermes_open",

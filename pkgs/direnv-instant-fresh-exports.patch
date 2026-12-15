@@ -1,0 +1,180 @@
+--- a/src/daemon.rs
++++ b/src/daemon.rs
+@@ -35,6 +35,10 @@
+ pub fn get_runtime_dir(envrc_dir: &Path) -> PathBuf {
+     let mut hasher = DefaultHasher::new();
+     envrc_dir.hash(&mut hasher);
++    // Uncached exports are deltas against the requesting shell's environment.
++    if env::var("DIRENV_INSTANT_USE_CACHE").as_deref() == Ok("0") {
++        env::var_os("DIRENV_INSTANT_SHELL_PID").hash(&mut hasher);
++    }
+     let dir_hash = hasher.finish();
+ 
+     let cache_base = env::var("XDG_CACHE_HOME")
+--- a/src/commands/start.rs
++++ b/src/commands/start.rs
+@@ -23,27 +23,20 @@
+         return;
+     }
+ 
+-    let direnv = "direnv";
+-
+-    // Find .envrc directory
+-    let envrc_dir = match find_envrc() {
+-        Some(dir) => dir,
+-        None => {
+-            shell.unset_var("__DIRENV_INSTANT_CURRENT_DIR");
+-            run_direnv_sync(direnv, shell, false);
+-            return;
+-        }
+-    };
+-
+-    // Check if we need to restart daemon (different directory)
+-    if let Ok(current) = env::var("__DIRENV_INSTANT_CURRENT_DIR") {
+-        let current_dir = PathBuf::from(&current);
+-        if current_dir != envrc_dir {
+-            // Detach rather than force-stop: other shells in the old
+-            // directory may still be waiting on that daemon.
+-            detach_daemon(&get_socket_path(&current_dir), parent_pid);
++    let direnv = env::var("DIRENV_INSTANT_DIRENV").unwrap_or_else(|_| "direnv".to_owned());
++    let envrc_dir = find_envrc();
++    if let Some(current) = env::var_os("__DIRENV_INSTANT_CURRENT_DIR").map(PathBuf::from) {
++        if envrc_dir.as_ref() != Some(&current) {
++            detach_daemon(&get_socket_path(&current), parent_pid);
+         }
+     }
++    let Some(envrc_dir) = envrc_dir else {
++        shell.unset_var("__DIRENV_INSTANT_CURRENT_DIR");
++        shell.unset_var("__DIRENV_INSTANT_ENV_FILE");
++        shell.unset_var("__DIRENV_INSTANT_STDERR_FILE");
++        run_direnv_sync(&direnv, shell, false);
++        return;
++    };
+     shell.export_var(
+         "__DIRENV_INSTANT_CURRENT_DIR",
+         &envrc_dir.display().to_string(),
+@@ -51,7 +44,7 @@
+ 
+     // If not in a multiplexer, just run direnv synchronously
+     if Multiplexer::detect().is_none() {
+-        run_direnv_sync(direnv, shell, true);
++        run_direnv_sync(&direnv, shell, true);
+         return;
+     }
+ 
+@@ -60,7 +53,7 @@
+         Ok(ctx) => ctx,
+         Err(e) => {
+             eprintln!("direnv-instant: Failed to create runtime dir: {}", e);
+-            run_direnv_sync(direnv, shell, true);
++            run_direnv_sync(&direnv, shell, true);
+             return;
+         }
+     };
+@@ -78,7 +71,23 @@
+         return;
+     }
+ 
+-    start_daemon(direnv, ctx);
++    // A failed or empty export must not make an earlier successful one visible.
++    if env::var("DIRENV_INSTANT_USE_CACHE").as_deref() == Ok("0") {
++        for file in [&ctx.env_file, &ctx.stderr_file] {
++            match std::fs::remove_file(file) {
++                Ok(()) => {},
++                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {},
++                Err(e) => {
++                    eprintln!("direnv-instant: Failed to discard {}: {}", file.display(), e);
++                    shell.unset_var("__DIRENV_INSTANT_ENV_FILE");
++                    shell.unset_var("__DIRENV_INSTANT_STDERR_FILE");
++                    run_direnv_sync(&direnv, shell, true);
++                    return;
++                }
++            }
++        }
++    }
++    start_daemon(&direnv, ctx);
+ }
+ 
+ fn find_envrc() -> Option<PathBuf> {
+--- a/hooks/zsh.sh
++++ b/hooks/zsh.sh
+@@ -17,7 +17,11 @@
+ # - Function traps are not reset in subshells (zsh behavior)
+ # - Provides proper function context for debugging
+ # - Inspectable via 'which TRAPUSR1' or 'functions TRAPUSR1'
+-TRAPUSR1() {
++__direnv_instant_apply_result() {
++  if [[ ${DIRENV_INSTANT_USE_CACHE:-1} == 0 && $__DIRENV_INSTANT_PWD != "$PWD" ]]; then
++    return 0
++  fi
++
+   # Display stderr output if available
+   if [[ -n $__DIRENV_INSTANT_STDERR_FILE ]] && [[ -f $__DIRENV_INSTANT_STDERR_FILE ]]; then
+     if [[ -s $__DIRENV_INSTANT_STDERR_FILE ]]; then
+@@ -29,9 +33,16 @@
+ 
+   # Load environment variables (keep file as cache for next time)
+   if [[ -n $__DIRENV_INSTANT_ENV_FILE ]] && [[ -f $__DIRENV_INSTANT_ENV_FILE ]]; then
+-    eval "$(<"$__DIRENV_INSTANT_ENV_FILE")"
++    local exports=$(<"$__DIRENV_INSTANT_ENV_FILE")
++    if [[ ${DIRENV_INSTANT_USE_CACHE:-1} == 0 ]]; then
++      command rm -f -- "$__DIRENV_INSTANT_ENV_FILE"
++    fi
++    eval "$exports"
+   fi
++}
+ 
++TRAPUSR1() {
++  __direnv_instant_apply_result
+   # Chain to previous handler if one existed
+   (( $+functions[__direnv_instant_orig_TRAPUSR1] )) && __direnv_instant_orig_TRAPUSR1 "$@"
+ 
+@@ -50,9 +61,17 @@
+     eval "$(<"$__DIRENV_INSTANT_ENV_FILE")"
+   fi
+ 
++  if [[ ${DIRENV_INSTANT_USE_CACHE:-1} == 0 && $__DIRENV_INSTANT_PWD != "$PWD" ]]; then
++    __DIRENV_INSTANT_ENV_FILE=""
++    __DIRENV_INSTANT_STDERR_FILE=""
++    typeset -g __DIRENV_INSTANT_PWD=$PWD
++  fi
+   trap -- '' SIGINT
+   eval "$(direnv-instant start)"
+   trap - SIGINT
++  if [[ ${DIRENV_INSTANT_USE_CACHE:-1} == 0 ]]; then
++    __direnv_instant_apply_result
++  fi
+ }
+ 
+ # Cleanup on shell exit
+--- a/tests/empty_export_preserves_cache.rs
++++ b/tests/empty_export_preserves_cache.rs
+@@ -78,3 +78,28 @@
+         "env file was clobbered by empty export"
+     );
+ }
++
++#[test]
++fn uncached_failed_export_does_not_replay_the_previous_environment() {
++    let sb = Sandbox::new("export MY_TEST_VAR=approved\n").unwrap();
++    sb.write_stub_tmux("exit 0").unwrap();
++    let sink = SignalSink::new().unwrap();
++    let mut env = sb.async_env(sink.pid(), 1);
++    env.insert("DIRENV_INSTANT_USE_CACHE".into(), "0".into());
++
++    let approved = sb.run(&["start"], &env).unwrap();
++    assert!(approved.status.success());
++    let exports = parse_exports(&String::from_utf8_lossy(&approved.stdout));
++    let env_file = PathBuf::from(&exports["__DIRENV_INSTANT_ENV_FILE"]);
++    let stderr_file = PathBuf::from(&exports["__DIRENV_INSTANT_STDERR_FILE"]);
++    assert!(wait_for_file(&env_file, Duration::from_secs(10)));
++    assert!(fs::read_to_string(&env_file).unwrap().contains("approved"));
++    let socket_path = env_file.parent().unwrap().join("daemon.sock");
++    wait_for_daemon_exit(&socket_path, Duration::from_secs(10));
++
++    fs::write(sb.dir.join(".envrc"), "export MY_TEST_VAR=blocked\n").unwrap();
++    assert!(sb.run(&["start"], &env).unwrap().status.success());
++    assert!(wait_for_file(&stderr_file, Duration::from_secs(10)));
++    assert!(fs::read_to_string(&stderr_file).unwrap().contains("is blocked"));
++    assert!(!env_file.exists(), "the blocked load must not republish old exports");
++}

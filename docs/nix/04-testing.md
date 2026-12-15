@@ -37,7 +37,11 @@ nvim --version
 ls -la ~/.config/nvim
 ```
 
-During fast iteration, run `nix flake check` after each edit; run the build/dry-run before switching.
+The **Home Manager profiles** workflow runs
+`bash scripts/check-home-profiles.sh` to evaluate `samuelho`, `rex`, and
+`work` explicitly. This checks the locked configurations without building
+their closures or activating them. Build or dry-run the selected profile
+before switching.
 
 ## Pre-Commit Syntax Check
 

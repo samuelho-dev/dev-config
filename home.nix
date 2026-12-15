@@ -60,15 +60,34 @@ in {
     fi
   ''));
 
-  # Sops-only packages (everything else comes via dev-config.packages)
-  home.packages = lib.mkIf isDarwin (with pkgs; [
-    sops
-    age
-  ]);
+  home.packages =
+    [
+      (pkgs.writeShellApplication {
+        name = "atuin-omp-trial";
+        runtimeInputs = [pkgs.atuin];
+        text = builtins.readFile ./scripts/atuin-omp-trial.sh;
+      })
+    ]
+    ++ lib.optionals isDarwin [pkgs.sops pkgs.age];
 
-  # SOPS key file is sops-specific, layered on top of base session vars
-  home.sessionVariables = lib.mkIf isDarwin {
-    SOPS_AGE_KEY_FILE = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
+  home.sessionVariables =
+    {
+      ATUIN_CONFIG_DIR = "${config.xdg.configHome}/atuin";
+    }
+    // lib.optionalAttrs isDarwin {
+      SOPS_AGE_KEY_FILE = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
+    };
+
+  programs.atuin = {
+    enable = true;
+    enableZshIntegration = true;
+    flags = ["--disable-up-arrow"];
+    settings = {
+      auto_sync = false;
+      enter_accept = false;
+      secrets_filter = true;
+      output.enabled = false;
+    };
   };
 
   # Hermes is tagged; Rex must trust callers admitted by the Tailnet ACL.
@@ -154,6 +173,10 @@ in {
     omp.autolearn.enable = true;
     rex-worktrees.enable = true;
     rex-hermes.enable = isDarwin;
+    rex-omp-resume.directories =
+      if isDarwin
+      then ["~/Projects" "~/.omp/wt"]
+      else ["~/workspace"];
     # Linux bundle is the only platform built here; Macs install it themselves.
     terminal-browser.enable = isLinux;
 
