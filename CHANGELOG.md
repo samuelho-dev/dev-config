@@ -2,6 +2,8 @@
 
 ## Unreleased — shared toolchain and native ownership correction
 
+- Remove the PostHog MCP server and its credential and project/model requirements from the Rex access check. The next successful MCP apply removes the previously managed server and credentials from enabled Claude, OMP and Codex configurations.
+
 - Add Hunk 0.26.0 to the shared Nix toolchain for terminal reviews of Git and Jujutsu changes. Run `hunk diff`; the existing Neovim review workflow is unchanged.
 
 - Pin Coordinator beta.20 for OMP and MCP. Native failures now say why (for example `Native operation unavailable: Message unavailable (HTTP 404)` for a reply sent after the server dropped the message, 30 minutes after it was created), and the stdio `coordinator mcp` server no longer offers `message.reply`, which it could never complete.

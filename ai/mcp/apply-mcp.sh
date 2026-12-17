@@ -135,9 +135,8 @@ def main():
         fail("invalid or missing MCP server list: " + str(path))
     if not isinstance(servers, dict):
         fail("MCP server list must be an object")
-    # The canonical names remain owned even when a profile intentionally disables
-    # every server, so stale managed entries cannot survive that cutover.
-    managed = set(servers) | set(json.loads(Path(os.environ["MCP_CANONICAL_SERVERS_FILE"]).read_text(encoding="utf-8"))["mcpServers"])
+    # Include the retired name to remove old managed entries from existing clients.
+    managed = set(servers) | {"posthog"} | set(json.loads(Path(os.environ["MCP_CANONICAL_SERVERS_FILE"]).read_text(encoding="utf-8"))["mcpServers"])
     resolved, clients = {}, {}
     for name, value in servers.items():
         if not isinstance(value, dict):

@@ -18,15 +18,16 @@ touch "$OP_MARKER"
 exit 1
 SH
 chmod +x "$tmp/bin/omp" "$tmp/bin/op"
-printf '{"mcpServers":{"sentry":{"headers":{"Authorization":"old"}},"local":{"command":"local"}}}\n' > "$tmp/home/.omp/agent/mcp.json"
-printf '{"mcpServers":{"custom":{"command":"local"},"coordinator":{"command":"stale"}},"model":"keep"}\n' > "$tmp/home/.claude.json"
-# Hand-added tables: a managed name (must be replaced) and a local server (must be kept).
-printf 'model = "keep"\n\n[mcp_servers.coordinator]\ncommand = "old"\n\n[mcp_servers.coordinator.env]\nX = "1"\n\n[mcp_servers.local]\ncommand = "local"\n' > "$tmp/home/.codex/config.toml"
+printf '{"mcpServers":{"sentry":{"headers":{"Authorization":"old"}},"posthog":{"headers":{"Authorization":"STALE_POSTHOG_SECRET"}},"local":{"command":"local"}}}\n' > "$tmp/home/.omp/agent/mcp.json"
+printf '{"mcpServers":{"custom":{"command":"local"},"coordinator":{"command":"stale"},"posthog":{"headers":{"Authorization":"STALE_POSTHOG_SECRET"}}},"model":"keep"}\n' > "$tmp/home/.claude.json"
+# Preserve local tables, replace a managed name, and remove the retired managed block.
+printf 'model = "keep"\n\n[mcp_servers.coordinator]\ncommand = "old"\n\n[mcp_servers.coordinator.env]\nX = "1"\n\n[mcp_servers.local]\ncommand = "local"\n\n# >>> dev-config managed mcp servers >>>\n[mcp_servers.posthog]\nurl = "https://example.invalid"\n\n[mcp_servers.posthog.http_headers]\nAuthorization = "STALE_POSTHOG_SECRET"\n# <<< dev-config managed mcp servers <<<\n' > "$tmp/home/.codex/config.toml"
 chmod 644 "$tmp/home/.omp/agent/mcp.json" "$tmp/home/.claude.json" "$tmp/home/.codex/config.toml"
 export HOME="$tmp/home" PATH="$tmp/bin:$PATH" OP_MARKER="$tmp/op-called" OMP_ARG_LOG="$tmp/omp-argv"
 export DEV_CONFIG_MCP_AUTH_SOURCE=env
 export LINEAR_API_KEY=TEST_SECRET_LINEAR_987 SENTRY_MCP_KEY=TEST_SECRET_SENTRY_987
-export POSTHOG_MCP_KEY=TEST_SECRET_POSTHOG_987 VERCEL_MCP_TOKEN=TEST_SECRET_VERCEL_987
+unset POSTHOG_MCP_KEY
+export VERCEL_MCP_TOKEN=TEST_SECRET_VERCEL_987
 export VERCEL_TOKEN=TEST_SECRET_LEGACY_VERCEL_987 COORDINATOR_API_TOKEN=TEST_SECRET_COORDINATOR_987
 sh "$root/ai/mcp/apply-mcp.sh" > "$tmp/output" 2> "$tmp/error"
 test ! -e "$OP_MARKER"
@@ -36,15 +37,16 @@ home = pathlib.Path(sys.argv[1])
 claude = json.loads((home / '.claude.json').read_text())
 omp = json.loads((home / '.omp/agent/mcp.json').read_text())
 codex = tomllib.loads((home / '.codex/config.toml').read_text())
-expected = {'linear-server', 'effect-docs', 'vercel', 'sentry', 'posthog'}
+expected = {'linear-server', 'effect-docs', 'vercel', 'sentry'}
 assert expected <= set(claude['mcpServers']) and expected <= set(omp['mcpServers'])
 assert expected <= set(codex['mcp_servers'])
+assert all('posthog' not in config for config in (claude['mcpServers'], omp['mcpServers'], codex['mcp_servers']))
+assert all('STALE_POSTHOG_SECRET' not in json.dumps(config) for config in (claude, omp, codex))
 assert codex['mcp_servers']['coordinator']['env']['COORDINATOR_API_TOKEN'] == 'TEST_SECRET_COORDINATOR_987'
 # Claude gets coordinator from its marketplace plugin; the managed stale entry is removed.
 assert 'coordinator' not in claude['mcpServers'] and 'coordinator' in omp['mcpServers']
 assert codex['mcp_servers']['local'] == {'command': 'local'}
 assert omp['mcpServers']['sentry']['headers']['Authorization'] == 'Sentry-Bearer TEST_SECRET_SENTRY_987'
-assert omp['mcpServers']['posthog']['headers']['x-posthog-mcp-mode'] == 'tools'
 assert claude['mcpServers']['vercel']['env']['VERCEL_TOKEN'] == 'TEST_SECRET_VERCEL_987'
 assert omp['mcpServers']['vercel']['env']['VERCEL_TOKEN'] == 'TEST_SECRET_VERCEL_987'
 assert codex['mcp_servers']['vercel']['env']['VERCEL_TOKEN'] == 'TEST_SECRET_VERCEL_987'
@@ -52,6 +54,14 @@ assert all('TEST_SECRET_LEGACY_VERCEL_987' not in json.dumps(config) for config 
 assert claude['model'] == 'keep' and claude['mcpServers']['custom']['command'] == 'local'
 assert omp['mcpServers']['local']['command'] == 'local'
 assert all('TEST_SECRET_' not in pathlib.Path(path).read_text() for path in sys.argv[2:])
+PY
+# Previously managed tables outside the Codex block must also be removed.
+printf '\n[mcp_servers.posthog]\nurl = "https://example.invalid"\n' >> "$tmp/home/.codex/config.toml"
+sh "$root/ai/mcp/apply-mcp.sh" > "$tmp/output" 2> "$tmp/error"
+python3 - "$tmp/home/.codex/config.toml" <<'PY'
+import pathlib, sys, tomllib
+servers = tomllib.loads(pathlib.Path(sys.argv[1]).read_text())['mcp_servers']
+assert 'posthog' not in servers and servers['local'] == {'command': 'local'}
 PY
 cp "$tmp/home/.omp/agent/mcp.json" "$tmp/good-omp.json"
 cp "$tmp/home/.claude.json" "$tmp/good-claude.json"

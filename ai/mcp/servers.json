@@ -37,17 +37,6 @@
         "env": "SENTRY_MCP_KEY"
       }
     },
-    "posthog": {
-      "type": "http",
-      "url": "https://mcp.posthog.com/mcp",
-      "headers": { "x-posthog-mcp-mode": "tools" },
-      "auth": {
-        "header": "Authorization",
-        "prefix": "Bearer ",
-        "op": "op://Dev/creativetoolkits/POSTHOG_MCP_TOKEN",
-        "env": "POSTHOG_MCP_KEY"
-      }
-    },
     "coordinator": {
       "targets": ["omp", "codex"],
       "type": "stdio",

@@ -209,7 +209,6 @@ not upgraded at activation. Credential sources are:
 | Linear | `op://Dev/Linear/MCP_API_KEY` | `LINEAR_API_KEY` | Approved Linear MCP account |
 | Vercel community | `op://Dev/Vercel/TOKEN` | `VERCEL_MCP_TOKEN`, rendered as child `VERCEL_TOKEN` | Existing Creativetoolkits MCP account; stdio package, no second official-MCP OAuth grant required |
 | Sentry | `op://Dev/creativetoolkits/SENTRY_MCP_TOKEN` | `SENTRY_MCP_KEY` | `Sentry-Bearer` access to the intended project |
-| PostHog | `op://Dev/creativetoolkits/POSTHOG_MCP_TOKEN` | `POSTHOG_MCP_KEY` | Bearer access to the intended project; tools mode, **not** globally read-only |
 
 Vercel has **two deliberate identities**: the existing
 `Dev/Vercel/TOKEN`/rendered MCP child is the Creativetoolkits integration
@@ -258,11 +257,9 @@ credentials are enrolled. Supply expected nonsecret
 `REX_EXPECTED_KUBE_IDENTITY`, `REX_EXPECTED_AWS_ACCOUNT`,
 `REX_EXPECTED_AWS_ARN`, `REX_EXPECTED_POSTGRES_IDENTITY` (`user|database`),
 `REX_EXPECTED_SUPABASE_PROJECT_ID`, `REX_EXPECTED_SENTRY_PROJECT`,
-`REX_EXPECTED_POSTHOG_PROJECT_ID`, `REX_EXPECTED_VERCEL_USER`,
-`REX_EXPECTED_VERCEL_TEAM` (native owner scope),
-`REX_EXPECTED_VERCEL_MCP_TEAM` (configured community MCP integration), and the
-PostHog MCP's accepted `REX_POSTHOG_MODEL` identifier (the observed
-`project-get` proof used `openai-codex/gpt-6-sol`). It checks actual CLI
+`REX_EXPECTED_VERCEL_USER`, `REX_EXPECTED_VERCEL_TEAM` (native owner scope),
+and `REX_EXPECTED_VERCEL_MCP_TEAM` (configured community MCP integration).
+It checks actual CLI
 identities, an anonymous Kubernetes secret denial via an owner-submitted
 SubjectAccessReview for `system:anonymous` in `system:unauthenticated`, MCP
 read-only project/team calls, and invalid MCP credentials. The access review

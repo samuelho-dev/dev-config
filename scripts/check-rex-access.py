@@ -44,69 +44,58 @@ def has_vercel_team(result, expected):
 
 
 HTTP_MCP_CHECK = r"""
-const configs = [
-  ["sentry", "https://mcp.sentry.dev/mcp/creativetoolkits", "Sentry-Bearer ", process.env.SENTRY_MCP_KEY, {}],
-  ["posthog", "https://mcp.posthog.com/mcp", "Bearer ", process.env.POSTHOG_MCP_KEY, {"x-posthog-mcp-mode": "tools"}],
-];
-for (const [name, url, prefix, token, extra] of configs) {
-  async function rpc(method, credential, session, args = {}, allowDenied = false) {
-    const headers = {"Authorization": prefix + credential, "Content-Type": "application/json", "Accept": "application/json, text/event-stream", ...extra};
-    if (session) headers["Mcp-Session-Id"] = session;
-    const response = await fetch(url, {method: "POST", headers, body: JSON.stringify({
-      jsonrpc: "2.0", id: 1, method, params: method === "initialize"
-        ? {protocolVersion: "2025-03-26", capabilities: {}, clientInfo: {name: "rex-access-check", version: "1"}} : args
-    }), signal: AbortSignal.timeout(20000)});
-    if (!response.ok) return {status: response.status};
-    const body = await response.text();
-    const data = response.headers.get("content-type")?.includes("text/event-stream")
-      ? body.split("\n").find(line => line.startsWith("data: "))?.slice(6) : body;
-    const message = JSON.parse(data);
-    if (message.error || message.result?.isError) {
-      if (allowDenied) return {error: message.error || message.result};
-      throw Error(name + " " + method + " failed");
-    }
-    return {result: message.result, session: response.headers.get("mcp-session-id") || session};
+const url = "https://mcp.sentry.dev/mcp/creativetoolkits";
+const token = process.env.SENTRY_MCP_KEY;
+async function rpc(method, credential, session, args = {}, allowDenied = false) {
+  const headers = {"Authorization": "Sentry-Bearer " + credential, "Content-Type": "application/json", "Accept": "application/json, text/event-stream"};
+  if (session) headers["Mcp-Session-Id"] = session;
+  const response = await fetch(url, {method: "POST", headers, body: JSON.stringify({
+    jsonrpc: "2.0", id: 1, method, params: method === "initialize"
+      ? {protocolVersion: "2025-03-26", capabilities: {}, clientInfo: {name: "rex-access-check", version: "1"}} : args
+  }), signal: AbortSignal.timeout(20000)});
+  if (!response.ok) return {status: response.status};
+  const body = await response.text();
+  const data = response.headers.get("content-type")?.includes("text/event-stream")
+    ? body.split("\n").find(line => line.startsWith("data: "))?.slice(6) : body;
+  const message = JSON.parse(data);
+  if (message.error || message.result?.isError) {
+    if (allowDenied) return {error: message.error || message.result};
+    throw Error("sentry " + method + " failed");
   }
-  const init = await rpc("initialize", token);
-  if (!init.result?.serverInfo) throw Error(name + " did not initialize");
-  const notification = await fetch(url, {method: "POST", headers: {"Authorization": prefix + token, "Content-Type": "application/json", "Accept": "application/json, text/event-stream", ...(init.session ? {"Mcp-Session-Id": init.session} : {}), ...extra}, body: JSON.stringify({jsonrpc: "2.0", method: "notifications/initialized"}), signal: AbortSignal.timeout(20000)});
-  if (!notification.ok) throw Error(name + " initialization acknowledgement failed");
-  const tools = await rpc("tools/list", token, init.session);
-  if (!tools.result?.tools?.length) throw Error(name + " has no authorized tools");
-  const toolName = name === "sentry" ? "find_projects" : "project-get";
-  if (!tools.result.tools.some(tool => tool.name === toolName)) throw Error(name + " read tool unavailable");
-  const arguments_ = name === "sentry" ? {} : {
-    context: "Verify which PostHog project is available for this owner profile without changing any data or configuration in the project.",
-    llm_model: process.env.REX_POSTHOG_MODEL
-  };
-  const called = await rpc("tools/call", token, init.session, {name: toolName, arguments: arguments_});
-  const expected = name === "sentry" ? process.env.REX_EXPECTED_SENTRY_PROJECT : process.env.REX_EXPECTED_POSTHOG_PROJECT_ID;
-  function hasIdentity(value) {
-    if (Array.isArray(value)) return value.some(hasIdentity);
-    if (!value || typeof value !== "object") return false;
-    if (["id", "slug", "name", "projectId"].some(key => String(value[key]) === expected)) return true;
-    return Object.values(value).some(hasIdentity);
-  }
-  const payloads = [called.result?.structuredContent, ...(called.result?.content?.map(item => {
-    try { return JSON.parse(item.text); } catch { return null; }
-  }) || [])];
-  // Older Sentry servers render project rows as Markdown rather than JSON.
-  const markdownProject = name === "sentry" && called.result?.content?.some(item => {
-    if (typeof item.text !== "string") return false;
-    const slug = expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp("(?:^|\\n)\\s*(?:[-*]\\s*)?(?:(?:\\*\\*)?slug(?:\\*\\*)?\\s*:\\s*`?" + slug + "`?(?=\\s|$)|(?:\\*\\*|`)?" + slug + "(?:\\*\\*|`)?(?=\\s|\\(|$))", "im").test(item.text)
-      || new RegExp("/projects/" + slug + "(?:/|[?#)]|$)").test(item.text);
-  });
-  const yamlProject = name === "posthog" && called.result?.content?.some(item =>
-    typeof item.text === "string" &&
-    new RegExp("^id:\\s*" + expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*$", "m").test(item.text));
-  if (!payloads.some(hasIdentity) && !markdownProject && !yamlProject) throw Error(name + " did not return the expected project");
-  const denied = await rpc("tools/call", "nonsecret-invalid-auth-probe", undefined, {name: toolName, arguments: arguments_}, true);
-  if (![401, 403].includes(denied.status) &&
-      !(denied.error && /unauthori[sz]ed|authori[sz]ation expired|re-authori[sz]e|invalid.{0,20}token|authentication|forbidden|access denied/i.test(JSON.stringify(denied.error))))
-    throw Error(name + " accepted a false credential");
-  console.log(name + ": authenticated project read succeeded; invalid credential denied");
+  return {result: message.result, session: response.headers.get("mcp-session-id") || session};
 }
+const init = await rpc("initialize", token);
+if (!init.result?.serverInfo) throw Error("sentry did not initialize");
+const notification = await fetch(url, {method: "POST", headers: {"Authorization": "Sentry-Bearer " + token, "Content-Type": "application/json", "Accept": "application/json, text/event-stream", ...(init.session ? {"Mcp-Session-Id": init.session} : {})}, body: JSON.stringify({jsonrpc: "2.0", method: "notifications/initialized"}), signal: AbortSignal.timeout(20000)});
+if (!notification.ok) throw Error("sentry initialization acknowledgement failed");
+const tools = await rpc("tools/list", token, init.session);
+if (!tools.result?.tools?.length) throw Error("sentry has no authorized tools");
+const toolName = "find_projects";
+if (!tools.result.tools.some(tool => tool.name === toolName)) throw Error("sentry read tool unavailable");
+const called = await rpc("tools/call", token, init.session, {name: toolName, arguments: {}});
+const expected = process.env.REX_EXPECTED_SENTRY_PROJECT;
+function hasIdentity(value) {
+  if (Array.isArray(value)) return value.some(hasIdentity);
+  if (!value || typeof value !== "object") return false;
+  if (["id", "slug", "name", "projectId"].some(key => String(value[key]) === expected)) return true;
+  return Object.values(value).some(hasIdentity);
+}
+const payloads = [called.result?.structuredContent, ...(called.result?.content?.map(item => {
+  try { return JSON.parse(item.text); } catch { return null; }
+}) || [])];
+// Older Sentry servers render project rows as Markdown rather than JSON.
+const markdownProject = called.result?.content?.some(item => {
+  if (typeof item.text !== "string") return false;
+  const slug = expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp("(?:^|\\n)\\s*(?:[-*]\\s*)?(?:(?:\\*\\*)?slug(?:\\*\\*)?\\s*:\\s*`?" + slug + "`?(?=\\s|$)|(?:\\*\\*|`)?" + slug + "(?:\\*\\*|`)?(?=\\s|\\(|$))", "im").test(item.text)
+    || new RegExp("/projects/" + slug + "(?:/|[?#)]|$)").test(item.text);
+});
+if (!payloads.some(hasIdentity) && !markdownProject) throw Error("sentry did not return the expected project");
+const denied = await rpc("tools/call", "nonsecret-invalid-auth-probe", undefined, {name: toolName, arguments: {}}, true);
+if (![401, 403].includes(denied.status) &&
+    !(denied.error && /unauthori[sz]ed|authori[sz]ation expired|re-authori[sz]e|invalid.{0,20}token|authentication|forbidden|access denied/i.test(JSON.stringify(denied.error))))
+  throw Error("sentry accepted a false credential");
+console.log("sentry: authenticated project read succeeded; invalid credential denied");
 """
 
 
@@ -184,8 +173,7 @@ def main():
     for name in (
         "REX_EXPECTED_AWS_ACCOUNT", "REX_EXPECTED_AWS_ARN", "REX_EXPECTED_POSTGRES_IDENTITY",
         "REX_EXPECTED_SUPABASE_PROJECT_ID", "REX_EXPECTED_SENTRY_PROJECT",
-        "REX_EXPECTED_POSTHOG_PROJECT_ID", "REX_POSTHOG_MODEL",
-        "SUPABASE_ACCESS_TOKEN", "SENTRY_MCP_KEY", "POSTHOG_MCP_KEY",
+        "SUPABASE_ACCESS_TOKEN", "SENTRY_MCP_KEY",
     ):
         require(name)
     profile = os.environ.get("REX_AWS_PROFILE", "ctk-operator")
