@@ -140,8 +140,8 @@ in {
     # Rex uses its in-cluster kubeconfig from the pod instead.
     homelab.enable = isDarwin;
 
-    # AWS CLI profiles from 1Password Dev on the personal Macs. Rex gets AWS from its pod
-    # (AWS_CONFIG_FILE / AWS_SHARED_CREDENTIALS_FILE, profile ctk-operator), which overrides ~/.aws.
+    # Backblaze credentials from 1Password Dev on the personal Macs. Rex gets its
+    # Garage and Backblaze profiles from its pod.
     aws = {
       enable = isDarwin;
       profiles = {
@@ -150,12 +150,6 @@ in {
           region = "us-east-005";
           accessKeyId = "op://Dev/Backblaze/TFSTATE_ACCESS_KEY_ID";
           secretAccessKey = "op://Dev/Backblaze/TFSTATE_ACCESS_KEY_SECRET";
-        };
-        # IAM user samuel, account 672965104670.
-        creativetoolkits = {
-          region = "us-west-2";
-          accessKeyId = "op://Dev/creativetoolkits/AWS_OPERATOR/AWS_OPERATOR_ACCESS_KEY_ID";
-          secretAccessKey = "op://Dev/creativetoolkits/AWS_OPERATOR/AWS_OPERATOR_SECRET_ACCESS_KEY";
         };
       };
     };
