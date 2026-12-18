@@ -171,17 +171,11 @@ def main():
     expected = require("REX_EXPECTED_KUBE_IDENTITY")
     kube = require("KUBECONFIG")
     for name in (
-        "REX_EXPECTED_AWS_ACCOUNT", "REX_EXPECTED_AWS_ARN", "REX_EXPECTED_POSTGRES_IDENTITY",
+        "REX_EXPECTED_POSTGRES_IDENTITY",
         "REX_EXPECTED_SUPABASE_PROJECT_ID", "REX_EXPECTED_SENTRY_PROJECT",
         "SUPABASE_ACCESS_TOKEN", "SENTRY_MCP_KEY",
     ):
         require(name)
-    profile = os.environ.get("REX_AWS_PROFILE", "ctk-operator")
-    env = {key: value for key, value in os.environ.items() if key not in (
-        "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
-        "AWS_SECURITY_TOKEN", "AWS_PROFILE", "AWS_REGION", "AWS_DEFAULT_REGION",
-        "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_STS",
-    )}
     identity = check(["kubectl", "--kubeconfig", kube, "auth", "whoami", "-o", "json"])
     if json.loads(identity)["status"]["userInfo"]["username"] != expected:
         raise RuntimeError("unexpected Kubernetes identity")
@@ -211,9 +205,6 @@ def main():
     if not isinstance(status, dict) or status.get("evaluationError") or status.get("allowed") is not False:
         raise RuntimeError("anonymous Kubernetes secret denial not verified")
     check(["argocd-core.sh", "--in-cluster", "app", "list", "-o", "json"])
-    aws = json.loads(check(["aws", "--profile", profile, "sts", "get-caller-identity", "--output", "json"], env=env))
-    if aws.get("Account") != require("REX_EXPECTED_AWS_ACCOUNT") or aws.get("Arn") != require("REX_EXPECTED_AWS_ARN"):
-        raise RuntimeError("unexpected AWS account or principal")
     projects = json.loads(check(["supabase", "projects", "list", "--output", "json"]))
     if not isinstance(projects, list) or not any(
         project.get("id") == require("REX_EXPECTED_SUPABASE_PROJECT_ID") for project in projects
@@ -225,7 +216,7 @@ def main():
     # MCP probes below perform provider reads and assert the expected project/team.
     print(check(["node", "--input-type=module", "-e", HTTP_MCP_CHECK]))
     check_vercel_access()
-    print("Kubernetes, Argo, AWS, Supabase: access checked; PostgreSQL: identity checked (elevated owner grants verified separately)")
+    print("Kubernetes, Argo, Supabase: access checked; PostgreSQL: identity checked (elevated owner grants verified separately)")
 
 
 if __name__ == "__main__":

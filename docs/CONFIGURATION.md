@@ -244,18 +244,13 @@ Keep this distinct from Supabase Management API access; do not infer a
 least-privilege guarantee, invent roles/grants, or change credentials here.
 Never put the password in a command argument or tracked config.
 
-For AWS select a named project profile explicitly, e.g.
-`aws --profile ctk-operator sts get-caller-identity` in Rex (the existing Mac
-project profile is `creativetoolkits`). The smoke removes inherited AWS access-key,
-session, region and endpoint overrides before using that profile, then checks
-both account and exact expected ARN. Backblaze B2's `us-east-005` region
-and S3 endpoint belong only to B2 commands/backend; do not overwrite the
-default profile, which other backup/Terraform callers use.
+Backblaze B2's `us-east-005` region and S3 endpoint belong only to B2
+commands and backends; do not overwrite the default profile used by
+backup and Terraform callers. Rex also retains its Garage and B2 profiles.
 
 `check-rex-access.py` is a read-only, fail-closed smoke entrypoint once
 credentials are enrolled. Supply expected nonsecret
-`REX_EXPECTED_KUBE_IDENTITY`, `REX_EXPECTED_AWS_ACCOUNT`,
-`REX_EXPECTED_AWS_ARN`, `REX_EXPECTED_POSTGRES_IDENTITY` (`user|database`),
+`REX_EXPECTED_KUBE_IDENTITY`, `REX_EXPECTED_POSTGRES_IDENTITY` (`user|database`),
 `REX_EXPECTED_SUPABASE_PROJECT_ID`, `REX_EXPECTED_SENTRY_PROJECT`,
 `REX_EXPECTED_VERCEL_USER`, `REX_EXPECTED_VERCEL_TEAM` (native owner scope),
 and `REX_EXPECTED_VERCEL_MCP_TEAM` (configured community MCP integration).
