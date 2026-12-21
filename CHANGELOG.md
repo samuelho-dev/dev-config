@@ -2,6 +2,8 @@
 
 ## Unreleased — shared toolchain and native ownership correction
 
+- `home-manager switch` on Rex no longer hangs when it runs in a terminal (a Rex block, or any agent with a tty). Activation runs `terminal-browser setup` without a controlling terminal, so its agent-skill question takes the default instead of waiting, unseen, for an answer.
+
 - Remove the PostHog MCP server and its credential and project/model requirements from the Rex access check. The next successful MCP apply removes the previously managed server and credentials from enabled Claude, OMP and Codex configurations.
 
 - Add Hunk 0.26.0 to the shared Nix toolchain for terminal reviews of Git and Jujutsu changes. Run `hunk diff`; the existing Neovim review workflow is unchanged.
