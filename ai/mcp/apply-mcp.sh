@@ -157,6 +157,10 @@ def main():
                 secret = result.stdout.rstrip("\n") if result.returncode == 0 else ""
             else:
                 secret = os.environ.get(auth["env"], "")
+                # Rex has no per-workspace env keys but does carry a service-account token.
+                if not secret and auth.get("optional") is True and auth.get("op") and os.environ.get("OP_SERVICE_ACCOUNT_TOKEN") and shutil.which("op"):
+                    result = subprocess.run(["op", "read", auth["op"]], capture_output=True, text=True)
+                    secret = result.stdout.rstrip("\n") if result.returncode == 0 else ""
             if not secret:
                 if auth.get("optional") is True:
                     # Left out of every target, so a stale entry is removed rather than kept with old credentials.

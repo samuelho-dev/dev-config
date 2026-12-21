@@ -27,7 +27,7 @@ export HOME="$tmp/home" PATH="$tmp/bin:$PATH" OP_MARKER="$tmp/op-called" OMP_ARG
 export DEV_CONFIG_MCP_AUTH_SOURCE=env
 export LINEAR_API_KEY=TEST_SECRET_LINEAR_987 SENTRY_MCP_KEY=TEST_SECRET_SENTRY_987
 export LINEAR_AUDIOSPACE_API_KEY=TEST_SECRET_AUDIOSPACE_987
-unset LINEAR_CTK_API_KEY
+unset LINEAR_CTK_API_KEY OP_SERVICE_ACCOUNT_TOKEN
 unset POSTHOG_MCP_KEY
 export VERCEL_MCP_TOKEN=TEST_SECRET_VERCEL_987
 export VERCEL_TOKEN=TEST_SECRET_LEGACY_VERCEL_987 COORDINATOR_API_TOKEN=TEST_SECRET_COORDINATOR_987
@@ -114,4 +114,18 @@ codex = tomllib.loads((home / '.codex/config.toml').read_text())
 assert claude['model'] == 'keep' and claude['mcpServers'] == {'custom': {'command': 'local'}}
 assert omp['mcpServers'] == {'local': {'command': 'local'}}
 assert codex['model'] == 'keep' and codex['mcp_servers'] == {'local': {'command': 'local'}}
+PY
+# env mode with a service-account token: a missing optional key comes from 1Password; required keys never do.
+cat > "$tmp/bin/op" <<'SH'
+#!/bin/sh
+[ "$1 $2" = "read op://Creativetoolkits/Linear/credential" ] || exit 1
+printf 'TEST_SECRET_CTK_OP_987\n'
+SH
+OP_SERVICE_ACCOUNT_TOKEN=test sh "$root/ai/mcp/apply-mcp.sh" > "$tmp/output" 2> "$tmp/error"
+python3 - "$tmp/home" <<'PY'
+import json, pathlib, sys
+omp = json.loads((pathlib.Path(sys.argv[1]) / '.omp/agent/mcp.json').read_text())['mcpServers']
+assert omp['linear-ctk']['headers']['Authorization'] == 'Bearer TEST_SECRET_CTK_OP_987'
+assert omp['linear-projects']['headers']['Authorization'] == 'Bearer TEST_SECRET_LINEAR_987'
+assert omp['linear-audiospace']['headers']['Authorization'] == 'Bearer TEST_SECRET_AUDIOSPACE_987'
 PY
