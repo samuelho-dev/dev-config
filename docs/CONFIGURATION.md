@@ -212,6 +212,8 @@ not upgraded at activation. Credential sources are:
 | Vercel community | `op://Dev/Vercel/TOKEN` | `VERCEL_MCP_TOKEN`, rendered as child `VERCEL_TOKEN` | Existing Creativetoolkits MCP account; stdio package, no second official-MCP OAuth grant required |
 | Sentry | `op://Dev/creativetoolkits/SENTRY_MCP_TOKEN` | `SENTRY_MCP_KEY` | `Sentry-Bearer` access to the intended project |
 
+The `linear` CLI uses the same three Linear keys: on the Mac, activation writes them to `~/.config/linear/credentials.toml` (mode 0600) as workspaces `samuelho` (default), `creativetoolkits` and `audiospacelive`. Pick one per command with `linear --workspace creativetoolkits issue mine`, or per repo with `workspace = "creativetoolkits"` in its `.linear.toml`. A `LINEAR_API_KEY` in the environment overrides these logins and can't be combined with `--workspace`.
+
 Vercel has **two deliberate identities**: the existing
 `Dev/Vercel/TOKEN`/rendered MCP child is the Creativetoolkits integration
 (`samuelho-dev`, team `samuelho-dev`); Rex's native Vercel CLI is the owner's

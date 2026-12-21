@@ -15,6 +15,7 @@
     pkgs.bat
     pkgs.lazygit
     (pkgs.callPackage ./hunk.nix {})
+    (pkgs.callPackage ./linear-cli.nix {}) # `linear --workspace <slug>`; logins from sops-env
   ];
 
   # Development utilities
