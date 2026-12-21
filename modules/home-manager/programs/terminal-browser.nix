@@ -34,9 +34,11 @@ in {
     # `terminal-browser setup` links agent skills straight into the package's
     # store path, so a version bump leaves the links dangling. Re-link them on
     # every activation: with no /dev/tty the skill prompt defaults to yes, and
-    # apparmor/editor steps only warn on this host.
+    # apparmor/editor steps only warn on this host. The prompt reads /dev/tty,
+    # not stdin, so a switch run in a terminal (a Rex block) waited on it with
+    # its output hidden; setsid drops the controlling terminal.
     home.activation.terminal-browser-skills = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      run ${cfg.package}/bin/terminal-browser setup >/dev/null 2>&1 || true
+      run ${pkgs.util-linux}/bin/setsid -w ${cfg.package}/bin/terminal-browser setup </dev/null >/dev/null 2>&1 || true
     '';
   };
 }
