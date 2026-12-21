@@ -135,8 +135,8 @@ def main():
         fail("invalid or missing MCP server list: " + str(path))
     if not isinstance(servers, dict):
         fail("MCP server list must be an object")
-    # Include the retired name to remove old managed entries from existing clients.
-    managed = set(servers) | {"posthog"} | set(json.loads(Path(os.environ["MCP_CANONICAL_SERVERS_FILE"]).read_text(encoding="utf-8"))["mcpServers"])
+    # Include retired names to remove old managed entries from existing clients.
+    managed = set(servers) | {"posthog", "linear-server"} | set(json.loads(Path(os.environ["MCP_CANONICAL_SERVERS_FILE"]).read_text(encoding="utf-8"))["mcpServers"])
     resolved, clients = {}, {}
     for name, value in servers.items():
         if not isinstance(value, dict):
@@ -158,6 +158,10 @@ def main():
             else:
                 secret = os.environ.get(auth["env"], "")
             if not secret:
+                if auth.get("optional") is True:
+                    # Left out of every target, so a stale entry is removed rather than kept with old credentials.
+                    print("mcp: skipped " + name + ": no " + source + " credential", file=sys.stderr)
+                    continue
                 fail("missing required MCP credential for " + name + " (" + source + ")")
             if auth.get("envKey"):
                 server["env"] = {**server.get("env", {}), auth["envKey"]: secret}

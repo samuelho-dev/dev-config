@@ -206,7 +206,9 @@ not upgraded at activation. Credential sources are:
 
 | Server | 1Password reference | Rex environment | Required authorization |
 |--------|---------------------|-----------------|------------------------|
-| Linear | `op://Dev/Linear/MCP_API_KEY` | `LINEAR_API_KEY` | Approved Linear MCP account |
+| Linear `linear-projects` | `op://Dev/Linear/MCP_API_KEY` | `LINEAR_API_KEY` | Projects workspace (`samuelho343@gmail.com`): INFRA, PKG |
+| Linear `linear-ctk` (optional) | `op://Creativetoolkits/Linear/credential` | `LINEAR_CTK_API_KEY` | Creativetoolkits workspace (`samuel@creativetoolkits.com`) |
+| Linear `linear-audiospace` (optional) | `op://Audiospace/Linear/API_KEY` | `LINEAR_AUDIOSPACE_API_KEY` | Audiospace workspace (`samuel@audiospace.live`) |
 | Vercel community | `op://Dev/Vercel/TOKEN` | `VERCEL_MCP_TOKEN`, rendered as child `VERCEL_TOKEN` | Existing Creativetoolkits MCP account; stdio package, no second official-MCP OAuth grant required |
 | Sentry | `op://Dev/creativetoolkits/SENTRY_MCP_TOKEN` | `SENTRY_MCP_KEY` | `Sentry-Bearer` access to the intended project |
 

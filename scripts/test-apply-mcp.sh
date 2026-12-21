@@ -18,7 +18,7 @@ touch "$OP_MARKER"
 exit 1
 SH
 chmod +x "$tmp/bin/omp" "$tmp/bin/op"
-printf '{"mcpServers":{"sentry":{"headers":{"Authorization":"old"}},"posthog":{"headers":{"Authorization":"STALE_POSTHOG_SECRET"}},"local":{"command":"local"}}}\n' > "$tmp/home/.omp/agent/mcp.json"
+printf '{"mcpServers":{"sentry":{"headers":{"Authorization":"old"}},"posthog":{"headers":{"Authorization":"STALE_POSTHOG_SECRET"}},"linear-server":{"headers":{"Authorization":"STALE_LINEAR_SECRET"}},"linear-ctk":{"headers":{"Authorization":"STALE_CTK_SECRET"}},"local":{"command":"local"}}}\n' > "$tmp/home/.omp/agent/mcp.json"
 printf '{"mcpServers":{"custom":{"command":"local"},"coordinator":{"command":"stale"},"posthog":{"headers":{"Authorization":"STALE_POSTHOG_SECRET"}}},"model":"keep"}\n' > "$tmp/home/.claude.json"
 # Preserve local tables, replace a managed name, and remove the retired managed block.
 printf 'model = "keep"\n\n[mcp_servers.coordinator]\ncommand = "old"\n\n[mcp_servers.coordinator.env]\nX = "1"\n\n[mcp_servers.local]\ncommand = "local"\n\n# >>> dev-config managed mcp servers >>>\n[mcp_servers.posthog]\nurl = "https://example.invalid"\n\n[mcp_servers.posthog.http_headers]\nAuthorization = "STALE_POSTHOG_SECRET"\n# <<< dev-config managed mcp servers <<<\n' > "$tmp/home/.codex/config.toml"
@@ -26,6 +26,8 @@ chmod 644 "$tmp/home/.omp/agent/mcp.json" "$tmp/home/.claude.json" "$tmp/home/.c
 export HOME="$tmp/home" PATH="$tmp/bin:$PATH" OP_MARKER="$tmp/op-called" OMP_ARG_LOG="$tmp/omp-argv"
 export DEV_CONFIG_MCP_AUTH_SOURCE=env
 export LINEAR_API_KEY=TEST_SECRET_LINEAR_987 SENTRY_MCP_KEY=TEST_SECRET_SENTRY_987
+export LINEAR_AUDIOSPACE_API_KEY=TEST_SECRET_AUDIOSPACE_987
+unset LINEAR_CTK_API_KEY
 unset POSTHOG_MCP_KEY
 export VERCEL_MCP_TOKEN=TEST_SECRET_VERCEL_987
 export VERCEL_TOKEN=TEST_SECRET_LEGACY_VERCEL_987 COORDINATOR_API_TOKEN=TEST_SECRET_COORDINATOR_987
@@ -37,10 +39,13 @@ home = pathlib.Path(sys.argv[1])
 claude = json.loads((home / '.claude.json').read_text())
 omp = json.loads((home / '.omp/agent/mcp.json').read_text())
 codex = tomllib.loads((home / '.codex/config.toml').read_text())
-expected = {'linear-server', 'effect-docs', 'vercel', 'sentry'}
+expected = {'linear-projects', 'effect-docs', 'vercel', 'sentry'}
 assert expected <= set(claude['mcpServers']) and expected <= set(omp['mcpServers'])
 assert expected <= set(codex['mcp_servers'])
 assert all('posthog' not in config for config in (claude['mcpServers'], omp['mcpServers'], codex['mcp_servers']))
+# Optional servers without a credential are skipped and their stale entries removed.
+assert all('linear-ctk' not in config and 'linear-server' not in config for config in (claude['mcpServers'], omp['mcpServers'], codex['mcp_servers']))
+assert omp['mcpServers']['linear-audiospace']['headers']['Authorization'] == 'Bearer TEST_SECRET_AUDIOSPACE_987'
 assert all('STALE_POSTHOG_SECRET' not in json.dumps(config) for config in (claude, omp, codex))
 assert codex['mcp_servers']['coordinator']['env']['COORDINATOR_API_TOKEN'] == 'TEST_SECRET_COORDINATOR_987'
 # Claude gets coordinator from its marketplace plugin; the managed stale entry is removed.

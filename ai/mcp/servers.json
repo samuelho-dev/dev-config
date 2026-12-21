@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json",
   "_comment": "Canonical MCP servers for enabled Claude Code, OMP and Codex targets. DEV_CONFIG_MCP_AUTH_SOURCE=op reads 1Password; env uses only environment credentials. Project-specific servers belong in each project's .mcp.json.",
   "mcpServers": {
-    "linear-server": {
+    "linear-projects": {
       "type": "http",
       "url": "https://mcp.linear.app/mcp",
       "auth": {
@@ -10,6 +10,28 @@
         "prefix": "Bearer ",
         "op": "op://Dev/Linear/MCP_API_KEY",
         "env": "LINEAR_API_KEY"
+      }
+    },
+    "linear-ctk": {
+      "type": "http",
+      "url": "https://mcp.linear.app/mcp",
+      "auth": {
+        "header": "Authorization",
+        "prefix": "Bearer ",
+        "op": "op://Creativetoolkits/Linear/credential",
+        "env": "LINEAR_CTK_API_KEY",
+        "optional": true
+      }
+    },
+    "linear-audiospace": {
+      "type": "http",
+      "url": "https://mcp.linear.app/mcp",
+      "auth": {
+        "header": "Authorization",
+        "prefix": "Bearer ",
+        "op": "op://Audiospace/Linear/API_KEY",
+        "env": "LINEAR_AUDIOSPACE_API_KEY",
+        "optional": true
       }
     },
     "effect-docs": {
