@@ -85,28 +85,6 @@
       echo "dev-config.sops-env: could not resolve AI keys at activation (op missing, or vault/item unreachable); left existing $LOAD_ENV_FILE unchanged" >&2
     fi
   '';
-
-  # One plaintext login per Linear workspace (same keys as the linear-* MCP servers), so
-  # `linear --workspace <slug>` never touches the Keychain. Slug = workspace URL key.
-  linearCredentialsTemplate = pkgs.writeText "linear-credentials.toml.tpl" ''
-    default = 'samuelho'
-    samuelho = '{{ op://Dev/Linear/MCP_API_KEY }}'
-    creativetoolkits = '{{ op://Creativetoolkits/Linear/credential }}'
-    audiospacelive = '{{ op://Audiospace/Linear/API_KEY }}'
-  '';
-  generateLinearCredentials = ''
-    LINEAR_CREDENTIALS="''${XDG_CONFIG_HOME:-$HOME/.config}/linear/credentials.toml"
-    mkdir -p "$(dirname "$LINEAR_CREDENTIALS")"
-    TMP="$(mktemp "$LINEAR_CREDENTIALS.XXXXXX")"
-    if OP_SERVICE_ACCOUNT_TOKEN="$(cat ${opServiceAccountTokenPath})" \
-       ${pkgs._1password-cli}/bin/op inject --force -i ${linearCredentialsTemplate} -o "$TMP" >/dev/null 2>&1; then
-      chmod 600 "$TMP"
-      mv -f "$TMP" "$LINEAR_CREDENTIALS"
-    else
-      rm -f "$TMP"
-      echo "dev-config.sops-env: could not resolve Linear keys; left existing $LINEAR_CREDENTIALS unchanged" >&2
-    fi
-  '';
 in {
   options.dev-config.sops-env = {
     enable = lib.mkOption {
@@ -157,7 +135,6 @@ in {
     };
     # Generate load-env.sh at activation time (after sops-nix decrypts secrets)
     home.activation.generateLoadEnv = lib.hm.dag.entryAfter ["sops-nix"] generateLoadEnvScript;
-    home.activation.generateLinearCredentials = lib.mkIf (opServiceAccountTokenPath != null) (lib.hm.dag.entryAfter ["sops-nix"] generateLinearCredentials);
 
     # Source the script in shell initialization
     # Using programs.zsh.envExtra which runs in .zshenv (before .zshrc)

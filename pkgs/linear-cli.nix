@@ -3,6 +3,7 @@
   stdenv,
   fetchurl,
   autoPatchelfHook,
+  makeWrapper,
 }: let
   releases = {
     aarch64-darwin = {
@@ -33,7 +34,7 @@ in
       inherit hash;
     };
 
-    nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [autoPatchelfHook];
+    nativeBuildInputs = [makeWrapper] ++ lib.optionals stdenv.hostPlatform.isLinux [autoPatchelfHook];
     buildInputs = lib.optionals stdenv.hostPlatform.isLinux [stdenv.cc.cc.lib];
     dontConfigure = true;
     dontBuild = true;
@@ -41,6 +42,10 @@ in
     installPhase = ''
       runHook preInstall
       install -Dm755 linear "$out/bin/linear"
+      # Rex exports LINEAR_API_KEY (Projects) for its MCP renderer; it would override every
+      # workspace login and reject --workspace. ponytail: an explicit LINEAR_API_KEY is
+      # ignored too while the credentials file exists; run the unwrapped binary for that.
+      wrapProgram "$out/bin/linear" --run 'if [ -f "''${XDG_CONFIG_HOME:-$HOME/.config}/linear/credentials.toml" ]; then unset LINEAR_API_KEY; fi'
       runHook postInstall
     '';
 

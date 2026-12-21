@@ -101,7 +101,7 @@ in {
     # Render after secrets are available. A failure must fail activation rather
     # than clearing any previously working MCP configuration.
     home.activation.configureMcpServers = lib.hm.dag.entryAfter ["writeBoundary" "sops-nix" "bootstrapNativeTools"] ''
-      export PATH="${pkgs.python3}/bin:$HOME/.local/bin:${config.home.profileDirectory}/bin:${lib.optionalString (cfg.authSource == "op") "${pkgs._1password-cli}/bin:"}$PATH${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ":/opt/homebrew/bin"}:/usr/local/bin:/usr/bin:/bin"
+      export PATH="${pkgs.python3}/bin:$HOME/.local/bin:${config.home.profileDirectory}/bin:${pkgs._1password-cli}/bin:$PATH${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ":/opt/homebrew/bin"}:/usr/local/bin:/usr/bin:/bin"
       ${lib.optionalString (cfg.authSource == "op" && opServiceAccountTokenPath != null) ''
         # Same service account as the aws, homelab and sops-env steps: without it each `op read` goes to
         # the 1Password app, one prompt per read when switch runs from a tty-less agent shell.

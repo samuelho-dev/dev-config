@@ -212,7 +212,9 @@ not upgraded at activation. Credential sources are:
 | Vercel community | `op://Dev/Vercel/TOKEN` | `VERCEL_MCP_TOKEN`, rendered as child `VERCEL_TOKEN` | Existing Creativetoolkits MCP account; stdio package, no second official-MCP OAuth grant required |
 | Sentry | `op://Dev/creativetoolkits/SENTRY_MCP_TOKEN` | `SENTRY_MCP_KEY` | `Sentry-Bearer` access to the intended project |
 
-The `linear` CLI uses the same three Linear keys: on the Mac, activation writes them to `~/.config/linear/credentials.toml` (mode 0600) as workspaces `samuelho` (default), `creativetoolkits` and `audiospacelive`. Pick one per command with `linear --workspace creativetoolkits issue mine`, or per repo with `workspace = "creativetoolkits"` in its `.linear.toml`. A `LINEAR_API_KEY` in the environment overrides these logins and can't be combined with `--workspace`.
+On Rex, `LINEAR_CTK_API_KEY` and `LINEAR_AUDIOSPACE_API_KEY` are not set; optional servers whose environment key is missing are read from 1Password instead when `OP_SERVICE_ACCOUNT_TOKEN` is set (Rex's pod carries one with access to all three vaults).
+
+The `linear` CLI uses the same three Linear keys: activation writes them to `~/.config/linear/credentials.toml` (mode 0600) as workspaces `samuelho` (default), `creativetoolkits` and `audiospacelive`, using the sops token on the Mac or `OP_SERVICE_ACCOUNT_TOKEN` on Rex. Pick one per command with `linear --workspace creativetoolkits issue mine`, or per repo with `workspace = "creativetoolkits"` in its `.linear.toml`. While that file exists, the `linear` wrapper ignores `LINEAR_API_KEY`, which would otherwise override these logins and reject `--workspace`.
 
 Vercel has **two deliberate identities**: the existing
 `Dev/Vercel/TOKEN`/rendered MCP child is the Creativetoolkits integration
