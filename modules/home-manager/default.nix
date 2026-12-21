@@ -19,6 +19,7 @@
     ./programs/pi.nix
     ./programs/codex.nix
     ./programs/vercel.nix
+    ./programs/linear.nix
     ./programs/aws.nix
     ./programs/homelab.nix
     ./programs/rex.nix

@@ -135,6 +135,7 @@ in {
       ];
     };
     sops-env.enable = isDarwin;
+    linear.enable = true;
 
     # Homelab kubeconfig (~/.kube/homelab.yaml) and talosconfig from 1Password Dev/homelab.
     # Rex uses its in-cluster kubeconfig from the pod instead.
