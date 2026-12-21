@@ -7,6 +7,11 @@
 }: let
   cfg = config.dev-config.mcp;
 
+  opServiceAccountTokenPath =
+    if (config ? sops) && (config.sops.secrets ? "op/service_account_token")
+    then config.sops.secrets."op/service_account_token".path
+    else null;
+
   # Canonical MCP assets in the dev-config repo (single source of truth).
   serversFileSrc =
     if inputs ? dev-config
@@ -97,6 +102,13 @@ in {
     # than clearing any previously working MCP configuration.
     home.activation.configureMcpServers = lib.hm.dag.entryAfter ["writeBoundary" "sops-nix" "bootstrapNativeTools"] ''
       export PATH="${pkgs.python3}/bin:$HOME/.local/bin:${config.home.profileDirectory}/bin:${lib.optionalString (cfg.authSource == "op") "${pkgs._1password-cli}/bin:"}$PATH${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ":/opt/homebrew/bin"}:/usr/local/bin:/usr/bin:/bin"
+      ${lib.optionalString (cfg.authSource == "op" && opServiceAccountTokenPath != null) ''
+        # Same service account as the aws, homelab and sops-env steps: without it each `op read` goes to
+        # the 1Password app, one prompt per read when switch runs from a tty-less agent shell.
+        if [ -f "${opServiceAccountTokenPath}" ]; then
+          export OP_SERVICE_ACCOUNT_TOKEN="$(cat "${opServiceAccountTokenPath}")"
+        fi
+      ''}
       DEV_CONFIG_MCP_AUTH_SOURCE="''${DEV_CONFIG_MCP_AUTH_SOURCE:-${cfg.authSource}}" \
       MCP_SERVERS_FILE=${serversJson} \
       MCP_ENABLE_PROJECT=${lib.boolToString cfg.enableProjectServers} \

@@ -138,12 +138,27 @@ in {
 
     # Source the script in shell initialization
     # Using programs.zsh.envExtra which runs in .zshenv (before .zshrc)
-    programs.zsh.envExtra = ''
-      # Source activation-generated AI keys and the sops-nix bootstrap token
-      if [ -f "$HOME/.config/sops-nix/load-env.sh" ]; then
-        source "$HOME/.config/sops-nix/load-env.sh"
-      fi
-    '';
+    programs.zsh.envExtra =
+      ''
+        # Source activation-generated AI keys and the sops-nix bootstrap token
+        if [ -f "$HOME/.config/sops-nix/load-env.sh" ]; then
+          source "$HOME/.config/sops-nix/load-env.sh"
+        fi
+      ''
+      + lib.optionalString (opServiceAccountTokenPath != null) ''
+        # Terminals restore tabs before sops-nix mounts its secrets RAM disk (~30 s after login), so
+        # load-env.sh found no token; without it each `op` call in a tty-less agent shell gets its own
+        # 1Password prompt. Export it before the first command run once it exists.
+        if [ -z "''${OP_SERVICE_ACCOUNT_TOKEN:-}" ]; then
+          autoload -Uz add-zsh-hook
+          _dev_config_op_token() {
+            [ -f "${opServiceAccountTokenPath}" ] || return
+            export OP_SERVICE_ACCOUNT_TOKEN="$(<"${opServiceAccountTokenPath}")"
+            add-zsh-hook -d preexec _dev_config_op_token
+          }
+          add-zsh-hook preexec _dev_config_op_token
+        fi
+      '';
 
     # Also support bash
     programs.bash.bashrcExtra = ''
