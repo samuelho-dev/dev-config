@@ -2,6 +2,7 @@
 
 ## Unreleased — shared toolchain and native ownership correction
 
+- Narrow the global skills to what an agent can't work out itself. Remove `diagnosing-bugs`, `research`, `resolving-merge-conflicts`, `reclaiming-mac-disk-space` and `triaging-ci-failures`; cut `delivering-pull-requests` and `operating-macs-via-rex` to their non-obvious facts, checked against GitHub's stacked pull request docs and the installed Rex. The next Home Manager activation removes the retired links.
 - Drop Goose from the Brewfile and the Windsurf path from `.zshrc`. On hosts that still have Goose, run `HOMEBREW_NO_AUTOREMOVE=1 brew uninstall block-goose-cli`; without the variable Homebrew also removes unused dependencies such as `python@3.13`, which virtualenvs outside Homebrew may use.
 
 - `home-manager switch` on Rex no longer hangs when it runs in a terminal (a Rex block, or any agent with a tty). Activation runs `terminal-browser setup` without a controlling terminal, so its agent-skill question takes the default instead of waiting, unseen, for an answer.

@@ -18,9 +18,11 @@ per-project editor settings.
 ## Source Layout
 
 ### `ai/` — Centralized AI Resources (single source of truth)
-- `skills/` — the global skill set: four curated skills derived from
-  `mattpocock/skills` plus cross-project skills authored here. Project skills live
-  in each repository's `.agents/skills`. OMP autolearn is off by default
+- `skills/` — the global skill set: cross-project skills authored here, plus
+  `code-review`, derived from `mattpocock/skills`. A skill holds only facts an agent
+  can't get from the repository, a tool's `--help` or public docs; link public docs
+  instead of restating them. Project skills live in each repository's
+  `.agents/skills`. OMP autolearn is off by default
   (`dev-config.omp.autolearn.enable`); the personal Mac and Rex turn it on, so
   lessons land as machine-local managed skills there.
 - `hooks/` — Biome / type-safety hooks (referenced in-repo by `.claude/settings.json`)

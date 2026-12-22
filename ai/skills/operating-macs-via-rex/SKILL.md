@@ -1,34 +1,45 @@
 ---
 name: operating-macs-via-rex
-description: "Operates the MacBook and Mac mini through the Rex CLI: delegates OMP sessions, runs read-only probes with lossless capture, deploys Home Manager to a Mac, checks a Mac that looks offline. Use when work must happen on a Mac or a Mac seems unreachable, not for the Rex pod itself."
+description: "Host names, paths and traps for working on the owner's other machines through Rex: the Mac mini, the MacBook and the Homelab pod. Use when a command, a Home Manager deploy or an agent session must run on another machine, or a Mac looks offline."
 ---
 
-# Operating Macs via Rex
+# Operating the owner's machines through Rex
 
-## Hosts and sessions
+The `rex` skill explains the CLI. This page holds only what is specific to these machines.
 
-- `rex hosts` lists hosts. "Mac" is the MacBook and "Mac Mini" is the Mac mini. Scope commands with `-S "<host>"` and `-s "<session>"`.
-- Read `rex <command> --help` before first use. The flags in these references were checked against `--help` only, not live.
-- Block IDs: use the ID that `rex run --json` or `rex block ls` reports. If a full `block:<uuid>` is rejected, use the 6-hex short ID that `rex block ls` shows.
-- Use `--timeout` for long probes; the default is 10 s.
+| Host (`rex hosts`) | dev-config checkout | Flake attribute |
+|---|---|---|
+| Mac (the MacBook, as other machines see it) | `~/Projects/dev-config` | `.#samuelho` |
+| Mac Mini | `~/Projects/dev-config` | `.#samuelho` |
+| Homelab | `/home/admin/workspace/dev-config` | `.#rex` |
 
-## Rules for every action
+The work laptop (`.#work`) is not reachable through Rex.
 
-- Record each block you allocate, including failed launches and probes, with its cleanup owner.
-- Close only the blocks you created, by exact ID: `rex block close -s <session> <id...>`. Then verify they are gone. Never close by label, age or dead PID.
-- Closing a block is not workspace cleanup.
-- Use `--focus=false` for background work.
+## Running a command
 
-## Choose a procedure
+```sh
+rex -S "Mac Mini" --timeout 600s run -s "DEV CONFIG" --keep-open --wait --focus=false --json --label probe -- /bin/bash -c '<command>'
+rex -S "Mac Mini" capture -s "DEV CONFIG" -b <id> --unwrap --trim
+```
 
-- Read-only inventory or probe with lossless capture, or delegating an OMP session to a Mac: [probes and delegation](references/probes-and-delegation.md).
-- Home Manager deploy, or OMP and Hindsight verification: [mac deploy](references/mac-deploy.md). Deploys need explicit user authorization for that host.
+- Without `--keep-open` the output is gone before you can capture it. The default timeout is 10 seconds, and a timed-out `--wait` leaves the command running.
+- Set `PATH` first (`$HOME/.local/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin`), or `nix` is not found.
+- The remote side gets no stdin. Send a script as `bash -c "echo <base64> | base64 -d | bash"`.
+- Never put a token on a `rex run` command line, where the terminal records it. Use the host's own `gh auth token`.
+- Capture can lose long lines. For data you rely on, print a line count and checksum and compare them.
+- Close only the blocks you opened, by exact ID.
 
-## Diagnose a Mac that looks offline
+## Deploying dev-config
 
-1. Read the Kubernetes egress Service: its tailnet-FQDN annotation, ExternalName and proxy ownership. Never choose a peer by a similar display name.
-2. From the proxy, run a bounded `tailscale status --json`. Note BackendState, Health, peer ID, DNSName, IP, Online and the timestamp.
-3. Compare with strict-host-key SSH from the caller. `Active:false`, zero counters or an unsupported ping do not override a successful SSH.
-4. After a successful SSH, compare the Mac's Tailscale Self ID and IP with the proxy target. Do not print unrelated peers, credentials or private host configuration.
-5. For a historical timeout, read only the relevant proxy log interval and `pmset -g log` on the Mac, converting timezones. `Clamshell Sleep` plus a matching peer failure supports historical sleep. A route timeout alone does not prove power-off.
-6. Report current and historical results separately. Do not restart Tailscale, change routing or trust, or resume a deployment just to investigate.
+Needs the user's authorization for that host. Deploy a clean commit from a detached worktree of `origin/main`, not from a dirty checkout:
+
+- Mac: `nix run .#home-manager -- switch --flake path:.#samuelho`
+- Homelab: `setsid -w home-manager switch -b hm-bak --flake .#rex < /dev/null`
+
+Don't pipe the switch: a closed pipe can stop activation halfway. Check its exit status, then that `readlink ~/.zshenv` points into the new generation.
+
+On Homelab, `~/store` is `/nix/store`. Its `*-source` folders look like checkouts; never touch them.
+
+## A Mac that looks offline
+
+Try SSH before trusting a status. A successful SSH beats Tailscale's `Active: false`. For a past timeout, look for `Clamshell Sleep` in `pmset -g log` on the Mac. Don't restart Tailscale to investigate.
