@@ -27,14 +27,14 @@ This is a documentation/skill-contract correction pass against the frozen 2026-1
 
 The Git publication contains the curated corrections and this coverage summary only. Detailed learned-skill bodies, private project evidence, local backups/diffs and pre-existing research drafts are not newly exported into the repository.
 
-Skills retired from `ai/skills` on 2026-12-10 link to the last commit that contained them.
+Skills retired from `ai/skills` link to the last commit that contained them.
 
 | Curated skill | Variant disposition (body and/or references) |
 | --- | --- |
 | [`ask-matt`](https://github.com/samuelho-dev/dev-config/blob/e299ec4/ai/skills/ask-matt/SKILL.md) | updated |
 | [`code-review`](../../ai/skills/code-review/SKILL.md) | updated |
 | [`codebase-design`](https://github.com/samuelho-dev/dev-config/blob/e299ec4/ai/skills/codebase-design/SKILL.md) | updated |
-| [`diagnosing-bugs`](../../ai/skills/diagnosing-bugs/SKILL.md) | updated |
+| [`diagnosing-bugs`](https://github.com/samuelho-dev/dev-config/blob/f8dee74/ai/skills/diagnosing-bugs/SKILL.md) | updated |
 | [`domain-modeling`](https://github.com/samuelho-dev/dev-config/blob/e299ec4/ai/skills/domain-modeling/SKILL.md) | updated |
 | [`grill-me`](https://github.com/samuelho-dev/dev-config/blob/e299ec4/ai/skills/grill-me/SKILL.md) | checked-no-change |
 | [`grill-with-docs`](https://github.com/samuelho-dev/dev-config/blob/e299ec4/ai/skills/grill-with-docs/SKILL.md) | updated |
@@ -43,8 +43,8 @@ Skills retired from `ai/skills` on 2026-12-10 link to the last commit that conta
 | [`implement`](https://github.com/samuelho-dev/dev-config/blob/e299ec4/ai/skills/implement/SKILL.md) | updated |
 | [`improve-codebase-architecture`](https://github.com/samuelho-dev/dev-config/blob/e299ec4/ai/skills/improve-codebase-architecture/SKILL.md) | updated |
 | [`prototype`](https://github.com/samuelho-dev/dev-config/blob/e299ec4/ai/skills/prototype/SKILL.md) | updated |
-| [`research`](../../ai/skills/research/SKILL.md) | updated |
-| [`resolving-merge-conflicts`](../../ai/skills/resolving-merge-conflicts/SKILL.md) | updated |
+| [`research`](https://github.com/samuelho-dev/dev-config/blob/f8dee74/ai/skills/research/SKILL.md) | updated |
+| [`resolving-merge-conflicts`](https://github.com/samuelho-dev/dev-config/blob/f8dee74/ai/skills/resolving-merge-conflicts/SKILL.md) | updated |
 | [`wayfinder`](https://github.com/samuelho-dev/dev-config/blob/e299ec4/ai/skills/wayfinder/SKILL.md) | updated |
 | [`writing-great-skills`](https://github.com/samuelho-dev/dev-config/blob/e299ec4/ai/skills/writing-great-skills/SKILL.md) | updated |
 
