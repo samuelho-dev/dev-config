@@ -5,7 +5,6 @@
 brew "act"
 brew "actionlint"
 brew "b2-tools"
-brew "block-goose-cli"
 brew "boost" # Selected development library, not a command launcher.
 brew "chezmoi"
 brew "cloc"

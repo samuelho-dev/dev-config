@@ -165,9 +165,7 @@ export CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1
 # Keep Mac-only GUI additions outside Linux; user overrides remain last.
 if [[ "$OSTYPE" == darwin* ]]; then
   # GUI app helpers are host-only and must not outrank Home Manager tools.
-  for app_bin in "$HOME/.codeium/windsurf/bin" "$HOME/.antigravity/antigravity/bin"; do
-    [[ -d "$app_bin" ]] && path+=("$app_bin")
-  done
+  [[ -d "$HOME/.antigravity/antigravity/bin" ]] && path+=("$HOME/.antigravity/antigravity/bin")
   export PATH
 fi
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
