@@ -24,6 +24,7 @@ repository VCS policy.
 - Before removal, stop writers, check dependencies and preserve work plus required
   ignored/untracked files. Remove only released, owned resources; verify registration
   and directory removal (`jj workspace forget` leaves files behind).
+- A workspace with no process inside it can still be in use: sessions reach it by absolute path from another folder. Search live sessions' transcripts for its name before removal.
 - Remote deletion requires authorization, merged/released work, preserved tips,
   no open PR/active dependency, and exact-tip guards. Protect shared/deployment refs;
   merge alone is not authorization.
@@ -34,6 +35,7 @@ repository VCS policy.
 ## Evidence and parallel workers
 
 - Pin evidence reads to the fetched default-branch SHA: `git fetch -q origin refs/heads/<default>:refs/remotes/origin/<default>`, then `git show <sha>:<path>`. Never answer "merged" or "present" from the working tree.
+- On macOS, `git grep -E` silently finds nothing for `\b`, `\s` or `\w`. Use `-P`, or `-w` for whole words, before reporting something absent.
 - Confirm merge state from the forge: `gh pr view <n> --repo <owner>/<repo> --json state,mergedAt,mergeCommit`. Squash merges fail ancestry checks, so do not conclude "not merged" from `git merge-base --is-ancestor` alone.
 - Verify `git remote get-url --push origin` before any push from a shared checkout. Never `--force` to repair a remote.
 - Commits are not backups for a contaminated branch. Freeze writers, preserve old heads, rebuild on a fresh branch, and replace a remote branch only with `--force-with-lease=refs/heads/<branch>:<expected-sha>` after separate approval.
