@@ -2,6 +2,8 @@
 local spec = dofile('nvim/lua/plugins/markdown.lua')[1]
 local workspace = spec.opts.workspaces[1]
 local root = vim.fn.tempname()
+vim.fn.mkdir(root, 'p')
+root = assert(vim.uv.fs_realpath(root)) -- macOS temp paths go through /var -> /private/var
 local cwd = vim.fn.getcwd()
 vim.fn.mkdir(root .. '/vault/.obsidian', 'p')
 vim.fn.mkdir(root .. '/vault/notes', 'p')

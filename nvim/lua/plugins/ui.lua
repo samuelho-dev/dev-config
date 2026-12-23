@@ -64,7 +64,17 @@ return {
   },
 
   -- Language queries and nesting colors are maintained by the plugin and theme.
-  { 'HiPhish/rainbow-delimiters.nvim', lazy = false },
+  {
+    'HiPhish/rainbow-delimiters.nvim',
+    lazy = false,
+    init = function()
+      -- Its Vim query targets the old grammar and errors with nvim-treesitter's
+      -- rewritten Vim parser. A missing query name skips the language, also in
+      -- Markdown code blocks, where `blacklist` is checked too late.
+      -- Remove once upstream updates the query.
+      vim.g.rainbow_delimiters = { query = { vim = 'disabled' } }
+    end,
+  },
 
   -- Highlight todo, notes, etc in comments
   {

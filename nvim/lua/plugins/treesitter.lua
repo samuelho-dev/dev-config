@@ -42,7 +42,24 @@ return {
     'nvim-treesitter/nvim-treesitter',
     branch = 'main',
     lazy = false,
-    build = ':TSUpdate',
+    -- `:TSUpdate` returns before parsers are built, so the headless updater quit
+    -- mid-build and left old parsers behind new queries. Wait for the result.
+    -- Reinstall instead of update(): one parser without a revision file (left by
+    -- an interrupted install) makes update() fail for every parser.
+    build = function()
+      local ts = require 'nvim-treesitter'
+      local done, err, ok = false, nil, nil
+      ts.install(ts.get_installed(), { force = true }):await(function(e, success)
+        done, err, ok = true, e, success
+      end)
+      local deadline = vim.uv.hrtime() + 600 * 1e9
+      while not done and vim.uv.hrtime() < deadline do
+        require('lazy.async').sleep(100)
+      end
+      if not ok then
+        error('Parser update failed: ' .. tostring(err or 'timeout or failed parser, see :TSLog'))
+      end
+    end,
     config = function()
       require('nvim-treesitter').install(ensure_installed)
 

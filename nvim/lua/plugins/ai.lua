@@ -145,7 +145,9 @@ return {
   {
     'yetone/avante.nvim',
     event = 'VeryLazy',
-    build = 'CARGO_NET_GIT_FETCH_WITH_CLI=true make',
+    -- Nix can rebuild rustc without changing its version, which Cargo does not
+    -- notice: it reuses incompatible artifacts and fails with E0460/E0463.
+    build = 'cargo clean && CARGO_NET_GIT_FETCH_WITH_CLI=true make',
     version = false,
     -- The client key is separate from LiteLLM's administrative master key.
     cond = function()

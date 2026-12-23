@@ -179,7 +179,9 @@ Avante tracks upstream `main`; its `make` build compiles native libraries with
 Cargo and the platform's C/C++ compiler. Home Manager supplies Cargo, Rust,
 and the native compiler through Neovim's wrapper for both interactive Lazy
 builds and scheduled headless updates. On Darwin the wrapper prepends Nix
-libiconv to `LIBRARY_PATH` without replacing existing library paths. The Avante
+libiconv to `LIBRARY_PATH` without replacing existing library paths. Each build
+starts with `cargo clean`, because Cargo reuses incompatible artifacts when Nix
+rebuilds the same Rust version. The Avante
 build alone sets `CARGO_NET_GIT_FETCH_WITH_CLI=true` so Cargo's Git dependencies
 use the existing SSH-authenticated Git client. The upstream `build.sh` downloads
 the latest tagged release, not libraries for the checked-out `main` revision.
