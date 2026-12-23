@@ -2,6 +2,8 @@
 
 ## Unreleased — shared toolchain and native ownership correction
 
+- The SSH addresses that tangled.org shows for our own git server, such as `samuelho.tngl.sh@knot.samuelho.space:samuelho.tngl.sh/git-flow`, now work on the Macs. The connection goes over the tailnet, and the server's host key is pinned, so SSH does not ask on first use.
+
 - Narrow the global skills to what an agent can't work out itself. Remove `diagnosing-bugs`, `research`, `resolving-merge-conflicts`, `reclaiming-mac-disk-space` and `triaging-ci-failures`; cut `delivering-pull-requests` and `operating-macs-via-rex` to their non-obvious facts, checked against GitHub's stacked pull request docs and the installed Rex. The next Home Manager activation removes the retired links.
 - Drop Goose from the Brewfile and the Windsurf path from `.zshrc`. On hosts that still have Goose, run `HOMEBREW_NO_AUTOREMOVE=1 brew uninstall block-goose-cli`; without the variable Homebrew also removes unused dependencies such as `python@3.13`, which virtualenvs outside Homebrew may use.
 

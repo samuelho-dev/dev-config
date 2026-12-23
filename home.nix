@@ -95,6 +95,15 @@ in {
     "com.superlogical.rex"."rex.server.tailnet-allow-tailnet-members" = true;
   };
 
+  # Our Tangled git server. Its public name goes through Cloudflare, which carries no SSH, so
+  # connect over the tailnet. The pinned host key saves the question on first use.
+  programs.ssh.settings."knot.samuelho.space" = {
+    HostName = "knot.taile99f5b.ts.net";
+    UserKnownHostsFile = "${pkgs.writeText "knot-host-key" ''
+      knot.taile99f5b.ts.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKJ8ad3DpDnwy5anTKmjP82zuI70VL868gO/uo3miQVw
+    ''}";
+  };
+
   # Machine-specific dev-config overrides (base.nix handles common enables)
   dev-config = {
     session-export.enable = isDarwin; # The homelab reads its own session directories directly.
